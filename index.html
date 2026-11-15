@@ -1515,8 +1515,7 @@ function summarize(name,p,sup,dst){
        "this is real" to "this is nothing" */
     if(notable)
       line+=ahead
-        ? " That is too far ahead to put down to luck: a record this good "+chance+"."+
-          (sup.top?" It is the best conversion at the table.":"")
+        ? " That is too far ahead to put down to luck: a record this good "+chance+"."
         : " The cards have not been kind: a run this cold "+chance+".";
     else if(gap<0.5)
       line+=" So he is winning almost exactly his share.";
@@ -1651,10 +1650,6 @@ function drawPeople(gs){
   const diceOver=n=>(P[n].seats[1]||0)-P[n].probs.reduce((a,b)=>a+b,0);
   const dicePool=names.filter(n=>P[n].n>=10).sort((a,b)=>diceOver(b)-diceOver(a));
   const bestDiceName=dicePool.length&&diceOver(dicePool[0])>=2&&(dicePool.length<2||diceOver(dicePool[0])>diceOver(dicePool[1]))?dicePool[0]:null;
-  /* best conversion: the most wins for the seats he has had, and clear of the next player */
-  const convOf=n=>P[n].exp>0?P[n].w/P[n].exp:0;
-  const convPool=names.filter(n=>P[n].n>=PROVISIONAL).sort((a,b)=>convOf(b)-convOf(a));
-  const bestConvName=convPool.length&&(convPool.length<2||convOf(convPool[0])>convOf(convPool[1]))?convPool[0]:null;
   const edhPool=names.filter(n=>P[n].edhN>=3).sort((a,b)=>P[a].edhAvg-P[b].edhAvg);
   /* only said when two or more players can be compared and the ends are well apart */
   const edhClear=edhPool.length>=2&&P[edhPool[edhPool.length-1]].edhAvg>=P[edhPool[0]].edhAvg*1.5;
@@ -1680,7 +1675,7 @@ function drawPeople(gs){
   const earliest=names.slice().sort((a,b)=>deathAvg(a)-deathAvg(b))[0];
   const pcol={}; names.forEach((n,i)=>pcol[n]=PALETTE[i%PALETTE.length]);
   box.innerHTML=names.map((n,i)=>{
-    const p=P[n], sup={edhLow:n===edhLowName, edhHigh:n===edhHighName, top:n===bestConvName, bestDice:n===bestDiceName, widest:n===widest&&Object.keys(p.decks).length>=5,
+    const p=P[n], sup={edhLow:n===edhLowName, edhHigh:n===edhHighName, bestDice:n===bestDiceName, widest:n===widest&&Object.keys(p.decks).length>=5,
       heaviest:n===heaviest&&p.avgCmc>=4, cheapest:n===cheapest&&p.avgCmc<=3.6,
       widestId:n===widestId&&p.avgColors>=2.2, tightestId:n===tightestId&&p.avgColors<=2,
       onlyCombo:comboOwners.length===1&&comboOwners[0]===n,

@@ -166,6 +166,9 @@ h2{font-family:var(--serif);font-size:19px;font-weight:600;margin:0;letter-spaci
 .seatgrid td span{display:block;font-size:11px;color:var(--dim);margin-top:2px;white-space:nowrap;overflow:hidden}
 .seatgrid td span i.sl{display:none}
 .seatgrid td.none{border:0;background:transparent}
+/* no per-cell underlines: the separator rows draw the lines instead */
+.seatgrid th{border-bottom:0}
+.seatgrid tr.sep td{padding:0;height:0;border:0;border-top:1px solid var(--rule)}
 /* the page's tables drop the last row's bottom rule; these are boxes, so keep it */
 .seatgrid tbody tr:last-child td:not(.none){border-bottom:1px solid var(--rule)}
 /* phones: seat numbers only, "11/24" instead of "11 of 24", tighter cells.
@@ -337,8 +340,16 @@ dialog.gdlg::backdrop{background:rgba(0,0,0,.6)}
 .gtab tr.won td{color:var(--ivory)}
 .gtab tr.won td:last-child{color:var(--gold);font-weight:600}
 .gnote{margin:8px 0 0;font-size:12.5px;color:var(--muted)}
-.gcard{scroll-margin-top:72px}
-.gcard.focus{border-color:var(--gold);box-shadow:0 0 0 1px var(--gold) inset}
+.gnav{display:flex;gap:6px;margin-left:auto}
+.gnav[hidden]{display:none}
+.gnav .gclose:disabled{opacity:.4;cursor:default}
+.gdlg .ghead{flex-wrap:wrap}
+/* phones: title and Close on top, previous/next as a full-width row below */
+@media (max-width:620px){
+  .gdlg .ghead #games-close{order:2;margin-left:auto}
+  .gdlg .ghead .gnav{order:3;flex-basis:100%;margin-left:0}
+  .gdlg .ghead .gnav .gclose{flex:1 1 0}
+}
 .gtally{display:inline-block;margin-top:6px;font-family:var(--mono);font-size:12px;color:var(--ivory)}
 /* on a phone each seat stacks: pilot, commander, result, with no sideways scrolling */
 @media (max-width:620px){
@@ -551,7 +562,9 @@ a.card.loose{color:var(--dim);border-bottom-style:dotted}
 </div><!-- /board -->
 
 <dialog id="games-dlg" class="gdlg" aria-labelledby="games-title">
-  <div class="ghead"><h2 id="games-title">Game details</h2><button type="button" class="gclose" id="games-close">Close</button></div>
+  <div class="ghead"><h2 id="games-title">Game details</h2>
+    <span class="gnav" id="games-nav" hidden><button type="button" class="gclose" id="games-prev">‹ Previous</button><button type="button" class="gclose" id="games-next">Next ›</button></span>
+    <button type="button" class="gclose" id="games-close">Close</button></div>
   <p class="sub" id="games-scope"></p>
   <div id="games-body"></div>
 </dialog>
@@ -968,9 +981,11 @@ function drawSeatGrid(gs){
   let h='<div class="scroll gridwrap"><table class="seatgrid"><colgroup><col class="lab">'+'<col>'.repeat(cols)+'</colgroup><thead><tr><th></th>';
   for(let k=1;k<=cols;k++) h+='<th><i class="w">Seat </i>'+k+'</th>';
   h+='</tr></thead><tbody>';
+  /* one full-width rule under the headings and between pod sizes */
+  const rule='<tr class="sep" aria-hidden="true"><td class="none" colspan="'+(cols+1)+'"></td></tr>';
   sizes.forEach(n=>{
     const even=100/n;
-    h+='<tr><th scope="row"><b>'+n+'-player</b><span>'+nGames(games[n])+'</span><span>'+Math.round(even)+'% expected</span></th>';
+    h+=rule+'<tr><th scope="row"><b>'+n+'-player</b><span>'+nGames(games[n])+'</span><span>'+Math.round(even)+'% expected</span></th>';
     for(let k=1;k<=cols;k++){
       if(k>n){ h+='<td class="none"></td>'; continue; }
       const c=t[n+"-"+k]||{n:0,w:0}, rate=c.n?100*c.w/c.n:0;
@@ -1318,7 +1333,11 @@ function bakedHTML(){
   const ed=doc.querySelector("#editor"); if(ed) ed.hidden=true;
   const dm=doc.querySelector("#dates"); if(dm){ dm.hidden=true; dm.innerHTML=""; }
   const dpp=doc.querySelector("#deck-pilots"); if(dpp) dpp.innerHTML="";
-  const gd=doc.querySelector("#games-dlg"); if(gd){ gd.removeAttribute("open"); const gb=gd.querySelector("#games-body"); if(gb) gb.innerHTML=""; }
+  const gd=doc.querySelector("#games-dlg"); if(gd){ gd.removeAttribute("open"); gd.removeAttribute("data-mode");
+    const gb=gd.querySelector("#games-body"); if(gb) gb.innerHTML="";
+    const gt=gd.querySelector("#games-title"); if(gt) gt.textContent="Game details";
+    const gsc=gd.querySelector("#games-scope"); if(gsc) gsc.innerHTML="";
+    const gn=gd.querySelector("#games-nav"); if(gn) gn.setAttribute("hidden",""); }
   const db=doc.querySelector("#dropbtn"); if(db) db.setAttribute("aria-expanded","false");
   const ta=doc.querySelector("#log"); if(ta) ta.textContent="";
   const log=document.getElementById("log").value.replace(/\\/g,"\\\\").replace(/`/g,"\\`").replace(/\$\{/g,"\\${");
@@ -1750,7 +1769,9 @@ function drawForm(gs,pcol){
     a.g.date<b.g.date?-1:a.g.date>b.g.date?1:a.i-b.i).map(x=>x.g);
   const names=Object.keys(pcol).filter(n=>sorted.some(g=>g.seats.some(s=>(OWNERS[s.deck]||"Unassigned")===n)));
   /* the axis shows each game's permanent number, so "game 15" is the same game in every view */
-  const labels=["Start"].concat(sorted.map(g=>String(g.no)));
+  /* the axis counts the games in the current view, 1 to however many */
+  FORM_GAMES=sorted;
+  const labels=["Start"].concat(sorted.map((g,i)=>String(i+1)));
   /* A line exists only where the player does. It begins at zero just before
      his first game, has a dot for each game he played, and is drawn dashed
      and faint across any stretch he missed \u2014 so being away never reads
@@ -1780,8 +1801,8 @@ function drawForm(gs,pcol){
                borderWidth:ctx=>played[ctx.p1DataIndex]?undefined:1.25}};
   });
   document.getElementById("sub-form").textContent = FORMMODE==="wins"
-    ? "Running win total in the order games were played. Each line starts at that player's first game and has a dot for every game he played; a thin dashed stretch means he wasn't at the table. Someone who plays fewer games will have fewer wins, so Vs. expected is the fairer comparison. Click a game to see that night's results."
-    : "Wins minus the share each seat was worth, running. Above zero is running hot, below is running cold. Each line starts at that player's first game, and a thin dashed stretch means he wasn't at the table, so missing a night costs nothing. Click a game to see that night's results.";
+    ? "Running win total in the order games were played. Each line starts at that player's first game and has a dot for every game he played; a thin dashed stretch means he wasn't at the table. Someone who plays fewer games will have fewer wins, so Vs. expected is the fairer comparison. Click a game to see its details."
+    : "Wins minus the share each seat was worth, running. Above zero is running hot, below is running cold. Each line starts at that player's first game, and a thin dashed stretch means he wasn't at the table, so missing a night costs nothing. Click a game to see its details.";
   legend("leg-form",names.map(n=>({c:pcol[n],l:n,v:""})));
   if(charts["c-form"]) charts["c-form"].destroy();
   charts["c-form"]=new Chart(document.getElementById("c-form"),{
@@ -1790,7 +1811,7 @@ function drawForm(gs,pcol){
     options:{responsive:true,maintainAspectRatio:false,interaction:{mode:"index",intersect:false},
       /* clicking a game opens that night's games, scrolled to it */
       onClick:(e,els)=>{ const k=els&&els.length?els[0].index:-1, g=k>0?sorted[k-1]:null;
-        if(g) openGames(g.date,g.no); },
+        if(g) openChartGame(k); },
       onHover:(e,els)=>{ const c=e.native&&e.native.target; if(c) c.style.cursor=els&&els.length&&els[0].index>0?"pointer":"default"; },
       plugins:{legend:{display:false},tooltip:{
         /* only the players who were in that game */
@@ -1798,7 +1819,7 @@ function drawForm(gs,pcol){
         callbacks:{
         /* the Start slot lists nobody, so there may be nothing to title */
         title:it=>{ if(!it.length||it[0].label==="Start") return "";
-          const g=sorted[it[0].dataIndex-1]; return g?"Game "+g.no+" \u00b7 "+longDate(g.date)+" \u00b7 "+g.size+"-player":""; },
+          const k=it[0].dataIndex, g=sorted[k-1]; return g?"Game "+k+" \u00b7 "+longDate(g.date)+" \u00b7 "+g.size+"-player":""; },
         /* one line per seat, in turn order: seat, player, commander, and his
            running total; the winner's line is gold, and the result follows */
         label:c=>{ const g=sorted[c.dataIndex-1], st=g&&seatOf(g,c.dataset.label);
@@ -2535,37 +2556,64 @@ function gameSummary(g){
   return {no:g.no,date:g.date,size:g.size,turns:g.turns||null,how:route(g.how),
           winner:OWNERS[g.winner]||"Unassigned",seats:seats,noted:(g.deaths||[]).length>0};
 }
-/* One session's games at the pod sizes currently selected, the same games
-   the rest of the page is counting. With a game number, the popup opens
-   scrolled to that game and marks it. */
-function openGames(dt,focusNo){
+/* One game as a card: heading, then each seat in turn order. */
+function gameCard(g,label){
+  const m=gameSummary(g);
+  return '<article class="gcard" data-game="'+m.no+'"><div class="gtop"><b>'+esc(label)+'</b>'+
+    '<span>'+m.size+'-player'+(m.turns?' \u00b7 '+plural(m.turns,"turn"):'')+'</span>'+
+    '<span class="gwin">Won by '+esc(m.winner)+' \u00b7 '+esc(m.how.toLowerCase())+'</span></div>'+
+    '<div class="scroll"><table class="gtab"><thead><tr><th>Seat</th><th>Player</th><th>Commander</th><th>Result</th></tr></thead><tbody>'+
+    m.seats.map(x=>'<tr'+(x.won?' class="won"':'')+'><td>'+x.seat+'</td><td>'+esc(x.who)+'</td><td>'+cardCell(x.deck)+
+      '</td><td>'+esc(x.result||"\u2013")+'</td></tr>').join("")+'</tbody></table></div>'+
+    (m.noted?'':'<p class="gnote">No knockouts were recorded for this game.</p>')+'</article>';
+}
+function showDialog(){
+  const dlg=document.getElementById("games-dlg");
+  /* new content replaces the links under the mouse, so the card being
+     previewed no longer belongs to anything on screen */
+  preview.classList.remove("on");
+  dlg.scrollTop=0; openDrop(false);
+  if(dlg.open) return;
+  if(typeof dlg.showModal==="function"){ try{ dlg.showModal(); }catch(e){ dlg.setAttribute("open",""); } }
+  else dlg.setAttribute("open","");
+}
+/* Popup 1, from a session's Details button: that night's games at the pod
+   sizes selected, numbered within the night. */
+function openGames(dt){
   const dlg=document.getElementById("games-dlg"); if(!dlg) return;
   const gs=GAMES.filter(g=>g.date===dt&&SIZES.indexOf(g.size)>=0).slice().sort((a,b)=>a.no-b.no);
   if(!gs.length) return;
+  dlg.dataset.mode="night";
   document.getElementById("games-title").textContent=longDate(dt);
+  document.getElementById("games-nav").hidden=true;
   const sizes=[...new Set(gs.map(g=>g.size))].sort((a,b)=>a-b);
   const wins={}; gs.forEach(g=>g.seats.forEach(s2=>{ const o=OWNERS[s2.deck]||"Unassigned"; wins[o]=(wins[o]||0)+(s2.deck===g.winner?1:0); }));
   const tally=Object.keys(wins).sort((a,b)=>wins[b]-wins[a]||a.localeCompare(b)).map(o=>esc(o)+" "+wins[o]).join(" \u00b7 ");
   document.getElementById("games-scope").innerHTML=
     nGames(gs.length)+" \u00b7 "+(sizes.length>1?sizes.slice(0,-1).map(v=>v+"-").join(", ")+" and "+sizes[sizes.length-1]:sizes[0])+"-player. Seats are listed in turn order."+
     '<br><span class="gtally">Wins: '+tally+'</span>';
+  document.getElementById("games-body").innerHTML='<section class="gday">'+gs.map((g,i)=>gameCard(g,"Game "+(i+1))).join("")+'</section>';
+  showDialog();
+}
+/* Popup 2, from clicking the line chart: one game, numbered as on the chart,
+   with buttons to step through the chart's games in order. */
+let FORM_GAMES=[], FORM_AT=0;
+function openChartGame(k){
+  const dlg=document.getElementById("games-dlg"); if(!dlg||!FORM_GAMES.length) return;
+  k=Math.max(1,Math.min(FORM_GAMES.length,k)); FORM_AT=k;
+  const g=FORM_GAMES[k-1];
+  dlg.dataset.mode="game";
+  document.getElementById("games-title").textContent="Game "+k+" of "+FORM_GAMES.length;
+  document.getElementById("games-scope").textContent="Seats are listed in turn order.";
+  const night=GAMES.filter(x=>x.date===g.date&&SIZES.indexOf(x.size)>=0).sort((a,b)=>a.no-b.no);
+  const nav=document.getElementById("games-nav"); nav.hidden=false;
+  const prev=document.getElementById("games-prev"), next=document.getElementById("games-next");
+  prev.disabled=k<=1; next.disabled=k>=FORM_GAMES.length;
+  prev.textContent="\u2039 Game "+(k-1); next.textContent="Game "+(k+1)+" \u203a";
+  if(k<=1) prev.textContent="\u2039 Previous"; if(k>=FORM_GAMES.length) next.textContent="Next \u203a";
   document.getElementById("games-body").innerHTML='<section class="gday">'+
-    gs.map(g=>{ const m=gameSummary(g);
-      return '<article class="gcard'+(m.no===focusNo?' focus':'')+'" data-game="'+m.no+'"><div class="gtop"><b>Game '+m.no+'</b>'+
-        '<span>'+m.size+'-player'+(m.turns?' \u00b7 '+plural(m.turns,"turn"):'')+'</span>'+
-        '<span class="gwin">Won by '+esc(m.winner)+' \u00b7 '+esc(m.how.toLowerCase())+'</span></div>'+
-        '<div class="scroll"><table class="gtab"><thead><tr><th>Seat</th><th>Player</th><th>Commander</th><th>Result</th></tr></thead><tbody>'+
-        m.seats.map(x=>'<tr'+(x.won?' class="won"':'')+'><td>'+x.seat+'</td><td>'+esc(x.who)+'</td><td>'+cardCell(x.deck)+
-          '</td><td>'+esc(x.result||"\u2013")+'</td></tr>').join("")+'</tbody></table></div>'+
-        (m.noted?'':'<p class="gnote">No knockouts were recorded for this game.</p>')+'</article>';
-    }).join("")+'</section>';
-  dlg.scrollTop=0;
-  openDrop(false);
-  if(typeof dlg.showModal==="function"){ try{ dlg.showModal(); }catch(e){ dlg.setAttribute("open",""); } }
-  else dlg.setAttribute("open","");
-  const target=focusNo&&dlg.querySelector('.gcard[data-game="'+focusNo+'"]');
-  if(target){ const head=dlg.querySelector(".ghead");
-    dlg.scrollTop=Math.max(0,target.offsetTop-(head?head.offsetHeight:0)-12); }
+    gameCard(g,longDate(g.date)+" \u00b7 game "+(night.indexOf(g)+1)+" of "+night.length+" that night")+'</section>';
+  showDialog();
 }
 function closeGames(){
   const dlg=document.getElementById("games-dlg"); if(!dlg) return;
@@ -2589,6 +2637,13 @@ document.addEventListener("keydown",e=>{ if(e.key==="Escape") openDrop(false); }
 (function(){
   const dlg=document.getElementById("games-dlg"), x=document.getElementById("games-close");
   if(x) x.addEventListener("click",closeGames);
+  const pv=document.getElementById("games-prev"), nx=document.getElementById("games-next");
+  if(pv) pv.addEventListener("click",()=>openChartGame(FORM_AT-1));
+  if(nx) nx.addEventListener("click",()=>openChartGame(FORM_AT+1));
+  /* the arrow keys step through games too, while that popup is open */
+  if(dlg) dlg.addEventListener("keydown",e=>{ if(dlg.dataset.mode!=="game") return;
+    if(e.key==="ArrowLeft"){ e.preventDefault(); openChartGame(FORM_AT-1); }
+    if(e.key==="ArrowRight"){ e.preventDefault(); openChartGame(FORM_AT+1); } });
   /* a click on the dimmed area around the popup closes it */
   if(dlg) dlg.addEventListener("click",e=>{ if(e.target===dlg) closeGames(); });
 })();

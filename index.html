@@ -26,6 +26,7 @@
   --glow:rgba(226,182,74,.08); --shade:rgba(0,0,0,.55);
   --c1:#f6e9b2; --c2:#a5daf6; --c3:#71bd57; --c4:#ec7f62; --c5:#a37fdb; --c6:#2b9d92;
   --rate-lo:#ec7f62; --rate-mid:#e2b64a; --rate-hi:#71bd57;
+  --tint-lo:#e04f4f; --tint-mid:#e9bd3c; --tint-hi:#5fb446; --tint-amt:22%;
 }
 [data-theme="paper"]{
   --felt:#f1eee6; --felt-2:#e7e3d8; --felt-3:#fbf9f4;
@@ -36,6 +37,7 @@
   --glow:rgba(138,95,20,.06); --shade:rgba(0,0,0,.22);
   --c1:#7d5f0e; --c2:#1a6ea8; --c3:#2b7a3f; --c4:#b03a17; --c5:#4f3487; --c6:#0d6a7c;
   --rate-lo:#a33514; --rate-mid:#7c5612; --rate-hi:#256b37;
+  --tint-lo:#d43a4c; --tint-mid:#f0c22e; --tint-hi:#4fa33f; --tint-amt:32%;
 }
 *{box-sizing:border-box}
 html,body{max-width:100%;overflow-x:hidden;overflow-x:clip}
@@ -43,7 +45,7 @@ img,svg,table{max-width:100%}
 html{-webkit-text-size-adjust:100%}
 body{margin:0;background:var(--felt);color:var(--ivory);font-family:var(--sans);font-size:15px;line-height:1.6;
   background-image:radial-gradient(ellipse at 50% -10%,var(--glow),transparent 60%)}
-.wrap{max-width:1120px;margin:0 auto;padding:clamp(24px,5vw,56px) clamp(18px,4vw,40px) 80px}
+.wrap{max-width:1440px;margin:0 auto;padding:clamp(24px,5vw,56px) clamp(18px,4vw,40px) 80px}
 
 .topbar{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:12px 16px;margin-bottom:14px}
 .topbar .eyebrow{margin:0}
@@ -104,6 +106,14 @@ h1 em{font-style:italic;font-weight:400;color:var(--gold)}
   font-weight:700;line-height:1;font-family:var(--sans)}
 .drop-menu button[aria-pressed=true] .box::after{content:"\2713"}
 .drop-menu .cnt{margin-left:auto;color:var(--muted);font-size:11px}
+/* only as wide as its rows: a date, its count and a Details button */
+.drop-menu{min-width:0;width:max-content}
+.drop-menu .drow{display:flex;align-items:center;gap:6px}
+.drop-menu .drow>button[data-date]{flex:1 1 auto;min-width:0;padding:7px 8px}
+.drop-menu .drow .cnt{margin-left:auto;padding-left:14px}
+.drop-menu button.ddet,.drop-menu .ddet-sp{flex:0 0 58px;width:58px;box-sizing:border-box}
+.drop-menu button.ddet{justify-content:center;font-size:11px;color:var(--dim);border:1px solid var(--edge);padding:4px 0}
+.drop-menu button.ddet:hover,.drop-menu button.ddet:focus-visible{color:var(--ivory);border-color:var(--gold);background:transparent}
 .drop-sep{height:1px;background:var(--rule-2);margin:6px 4px}
 .mini{background:transparent;border:1px solid var(--edge);color:var(--muted);border-radius:3px;
   padding:6px 10px;font-family:var(--mono);font-size:11px;cursor:pointer;width:100%;text-align:center}
@@ -128,7 +138,10 @@ h1 em{font-style:italic;font-weight:400;color:var(--gold)}
 .pod[aria-pressed=true] b{opacity:.75}
 .caution{font-family:var(--mono);font-size:12.5px;color:var(--muted);margin:0 0 22px}
 
-.grid{display:grid;grid-template-columns:minmax(0,420px) minmax(0,1fr);gap:26px;align-items:start}
+.grid{display:grid;grid-template-columns:minmax(0,480px) minmax(0,1fr);gap:26px;align-items:start}
+/* Every panel keeps its place at every desktop width; a wider window only
+   makes the panels wider. Player cards stay three to a row. */
+@media (min-width:1100px){ .wrap .people{grid-template-columns:repeat(3,minmax(0,1fr))} }
 .duo{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(280px,100%),1fr));gap:26px;margin-top:26px}
 .duo.solo{grid-template-columns:minmax(0,1fr)}
 
@@ -141,6 +154,40 @@ h2{font-family:var(--serif);font-size:19px;font-weight:600;margin:0;letter-spaci
 .n.warn{color:var(--c4)}
 .sub{font-size:13.5px;color:var(--dim);margin:0 0 18px;line-height:1.6}
 .ringnote{margin:14px 0 0}
+.scroll>table.seatgrid,table.seatgrid{border-collapse:separate;border-spacing:5px;width:calc(100% + 10px);min-width:0;table-layout:fixed;margin:4px -5px 0}
+.seatgrid col.lab{width:84px}
+.seatgrid th{font-family:var(--mono);font-size:10.5px;font-weight:500;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);text-align:center;padding:0 0 2px}
+.seatgrid th i,.seatgrid td span i{font-style:normal}
+.seatgrid tbody th{text-align:left;text-transform:none;letter-spacing:0;padding-right:4px;vertical-align:middle;white-space:normal}
+.seatgrid tbody th b{display:block;font-family:var(--sans);font-size:13.5px;font-weight:600;color:var(--ivory)}
+.seatgrid tbody th span{display:block;font-size:11px;color:var(--muted);margin-top:1px}
+.seatgrid td{text-align:center;padding:8px 2px;border:1px solid var(--rule);border-radius:5px;background:var(--felt-2)}
+.seatgrid td b{display:block;font-family:var(--mono);font-size:14px;font-weight:500;color:var(--ivory)}
+.seatgrid td span{display:block;font-size:11px;color:var(--dim);margin-top:2px;white-space:nowrap;overflow:hidden}
+.seatgrid td span i.sl{display:none}
+.seatgrid td.none{border:0;background:transparent}
+/* the page's tables drop the last row's bottom rule; these are boxes, so keep it */
+.seatgrid tbody tr:last-child td:not(.none){border-bottom:1px solid var(--rule)}
+/* phones: seat numbers only, "11/24" instead of "11 of 24", tighter cells.
+   These come after the rules above so they win. */
+@media (max-width:620px){
+  .seatgrid col.lab{width:60px}
+  .seatgrid thead th{letter-spacing:0;font-size:11px}
+  .seatgrid thead th i.w{display:none}
+  .seatgrid td{padding:7px 0}
+  .seatgrid td b{font-size:13px}
+  .seatgrid td span{font-size:10.5px;letter-spacing:-.02em}
+  .seatgrid td span i.of{display:none}
+  .seatgrid td span i.sl{display:inline}
+  .seatgrid tbody th b{font-size:12.5px}
+  .seatgrid tbody th span{font-size:10.5px}
+}
+@media (max-width:380px){ .seatgrid td span{font-size:10px;letter-spacing:-.03em} }
+/* The grid is not a scrolling box: nothing can clip it and no scrollbar can
+   appear over it, however a browser rounds its width. Only the smallest
+   phones scroll it, rather than squeeze it. */
+.scroll.gridwrap{overflow:visible}
+@media (max-width:340px){ .scroll.gridwrap{overflow-x:auto} .scroll>table.seatgrid{min-width:300px} }
 .ringnote:empty{display:none}
 
 table{width:100%;border-collapse:collapse;font-size:13.5px}
@@ -229,8 +276,11 @@ tbody tr:last-child td{border-bottom:0}
 .split3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:28px;align-items:start}
 .split3>div{min-width:0}
 .split3 .lab{width:74px}
+.split3 .pop .lab{width:98px}
+.split3.four{grid-template-columns:repeat(4,minmax(0,1fr));gap:24px}
+@media (max-width:1100px){.split3.four{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media (max-width:900px){.split3{grid-template-columns:repeat(2,minmax(0,1fr))}}
-@media (max-width:620px){.split3{grid-template-columns:1fr}}
+@media (max-width:620px){.split3,.split3.four{grid-template-columns:1fr}}
 .strip{margin:0;padding:0;list-style:none}
 .striphead{font-family:var(--mono);font-size:11px;letter-spacing:.13em;text-transform:uppercase;color:var(--muted);
   padding-bottom:9px;border-bottom:1px solid var(--rule);margin-bottom:14px}
@@ -254,6 +304,63 @@ tbody tr:last-child td{border-bottom:0}
 .sortable.on .arr{opacity:1;color:var(--gold);font-size:9px}
 th[data-sort]{cursor:pointer}
 th[data-sort]:hover .sortable{color:var(--ivory);border-bottom-color:var(--gold)}
+.deckcols{display:grid;grid-template-columns:minmax(0,1fr);gap:0 44px;align-items:start}
+/* seven columns need more room than the other tables; it scrolls sideways on a phone */
+.deckcols .scroll>table{min-width:860px}
+.deckcols td:first-child{min-width:190px}
+dialog.gdlg{border:1px solid var(--edge);border-radius:6px;background:var(--felt-3);color:var(--ivory);padding:0;
+  width:min(860px,calc(100vw - 24px));max-width:none;max-height:min(88vh,920px);overflow:auto}
+dialog.gdlg::backdrop{background:rgba(0,0,0,.6)}
+.gdlg .ghead{position:sticky;top:0;z-index:2;display:flex;justify-content:space-between;align-items:center;gap:12px;
+  padding:16px 20px 12px;background:var(--felt-3);border-bottom:1px solid var(--rule)}
+.gdlg h2{margin:0;font-size:20px}
+.gclose{font-family:var(--mono);font-size:12px;background:var(--chip);color:var(--ivory);border:1px solid var(--edge);
+  border-radius:3px;padding:7px 14px;cursor:pointer}
+.gclose:hover,.gclose:focus-visible{border-color:var(--gold)}
+.gdlg>.sub{padding:12px 20px 0;margin:0}
+#games-body{padding:4px 20px 20px}
+.gday h3{font-family:var(--mono);font-size:12px;font-weight:500;letter-spacing:.08em;text-transform:uppercase;color:var(--gold);
+  margin:20px 0 8px;display:flex;justify-content:space-between;gap:12px}
+.gday h3 span{color:var(--muted);letter-spacing:0;text-transform:none}
+.gcard{border:1px solid var(--rule);border-radius:4px;background:var(--felt-2);padding:12px 14px 10px;margin-bottom:10px}
+.gtop{display:flex;flex-wrap:wrap;gap:4px 14px;align-items:baseline;font-family:var(--mono);font-size:12.5px;color:var(--dim);margin-bottom:8px}
+.gtop b{color:var(--ivory);font-size:14px;font-weight:500}
+.gtop .gwin{margin-left:auto;color:var(--ivory)}
+.gcard .scroll>table.gtab{min-width:460px}
+.gtab{width:100%;border-collapse:collapse;font-size:13.5px;table-layout:fixed}
+.gtab th:nth-child(2){width:17%} .gtab th:nth-child(3){width:41%}
+.gtab th{text-align:left;font-family:var(--mono);font-size:10.5px;font-weight:500;letter-spacing:.08em;text-transform:uppercase;
+  color:var(--muted);padding:0 12px 5px 0;border-bottom:1px solid var(--rule)}
+.gtab td{text-align:left;padding:6px 12px 6px 0;vertical-align:top;white-space:normal;border-bottom:1px solid var(--rule-2)}
+.gtab tr:last-child td{border-bottom:0}
+.gtab td:first-child,.gtab th:first-child{width:48px}
+.gtab tr.won td{color:var(--ivory)}
+.gtab tr.won td:last-child{color:var(--gold);font-weight:600}
+.gnote{margin:8px 0 0;font-size:12.5px;color:var(--muted)}
+.gcard{scroll-margin-top:72px}
+.gcard.focus{border-color:var(--gold);box-shadow:0 0 0 1px var(--gold) inset}
+.gtally{display:inline-block;margin-top:6px;font-family:var(--mono);font-size:12px;color:var(--ivory)}
+/* on a phone each seat stacks: pilot, commander, result, with no sideways scrolling */
+@media (max-width:620px){
+  #games-body{padding:4px 12px 16px}
+  .gdlg .ghead{padding:14px 14px 10px} .gdlg>.sub{padding:10px 14px 0}
+  .gcard .scroll>table.gtab{min-width:0}
+  .gtab,.gtab tbody{display:block}
+  .gtab thead{display:none}
+  .gtab tr{display:grid;grid-template-columns:22px minmax(0,1fr);gap:1px 10px;padding:8px 0;border-bottom:1px solid var(--rule-2)}
+  .gtab tr:last-child{border-bottom:0}
+  .gtab td{display:block;padding:0;border:0;width:auto}
+  .gtab td:first-child{grid-row:1 / span 3;width:auto;color:var(--muted);font-family:var(--mono)}
+  .gtab td:nth-child(2){font-weight:600}
+  .gtab td:nth-child(4){font-size:12.5px;color:var(--dim)}
+  .gtab tr.won td:nth-child(4){color:var(--gold)}
+  .gtop .gwin{margin-left:0;flex-basis:100%}
+}
+.edhcell{white-space:nowrap}
+a.edh{display:inline-block;font-family:var(--mono);font-size:11.5px;color:var(--dim);text-decoration:none;
+  border:1px solid var(--edge);border-radius:3px;padding:3px 7px;margin-left:5px;background:var(--chip)}
+a.edh i{font-style:normal;margin-left:4px;color:var(--muted)}
+a.edh:hover,a.edh:focus-visible{color:var(--ivory);border-color:var(--gold)}
 tr.unplayed td{opacity:.62}
 tr.offview td:nth-child(5),tr.offview td:nth-child(6){color:var(--muted)}
 tr.unplayed td:first-child{opacity:1}
@@ -338,18 +445,19 @@ a.card.loose{color:var(--dim);border-bottom-style:dotted}
 <dl class="meta" id="meta"></dl>
 <p class="updated" id="updated"></p>
 
+<div class="board">
 <div id="view">
   <div class="grid">
     <section class="panel" aria-labelledby="h-table">
       <div class="phead"><h2 id="h-table">The table</h2><span class="n" id="n-table"></span></div>
-      <p class="sub">Share of the wins taken by each seat, reading clockwise from the player who goes first. Gold means the seat is taking more than chance would hand it. Hover a seat for its own win rate.</p>
-      <div id="ring"></div>
-      <p class="sub ringnote" id="ring-note"></p>
+      <p class="sub">How often each seat wins, by pod size. Seat 1 goes first. Yellow means a seat is within 10 points of what's expected for that pod size, green means more and red means less; the deeper the color, the bigger the gap.</p>
+      <div id="seatgrid"></div>
+      <p class="sub ringnote" id="seat-note"></p>
     </section>
 
     <section class="panel" aria-labelledby="h-standings">
       <div class="phead"><h2 id="h-standings">Standings</h2><span class="n" id="n-standings"></span></div>
-      <p class="sub">Expected is how many wins pure chance owed them: a third of each three-player game, a quarter of each four-player one, added up. Gap is actual wins minus that, in wins. Avg seat is where in turn order they tended to sit, and roll win % is how often that was seat one.</p>
+      <p class="sub">Sorted by win rate. Wins and Games are counts for the current selection. Expected is how many wins each player would have if every seat had an equal chance: a third of a win for each three-player game, a quarter for each four-player game, a fifth for each five-player game. Gap is how far ahead of or behind that he is. Avg seat is his average place in turn order, and Roll win % is how often he went first.</p>
       <div class="scroll"><table class="lean">
         <thead id="standings-head"><tr></tr></thead>
         <tbody id="standings"></tbody>
@@ -386,7 +494,7 @@ a.card.loose{color:var(--dim);border-bottom-style:dotted}
     </section>
     <section class="panel" aria-labelledby="h-routes">
       <div class="phead"><h2 id="h-routes">How games end</h2><span class="n" id="n-routes"></span></div>
-      <p class="sub">Sorted from your table's most common closing line to its rarest.</p>
+      <p class="sub">How games were won, most common first.</p>
       <ul class="routes" id="routes"></ul>
     </section>
   </div>
@@ -412,7 +520,7 @@ a.card.loose{color:var(--dim);border-bottom-style:dotted}
 
   <section class="panel" aria-labelledby="h-people" style="margin-top:26px">
     <div class="phead"><h2 id="h-people">The players</h2><span class="n" id="n-people"></span></div>
-    <p class="sub" id="people-sub">Written from the numbers on this page, and rewritten every time you add a game.</p>
+    <p class="sub" id="people-sub">Written from the numbers on this page, and rewritten every time a game is added.</p>
     <div class="people" id="people"></div>
   </section>
 
@@ -425,19 +533,33 @@ a.card.loose{color:var(--dim);border-bottom-style:dotted}
   <div class="duo solo">
     <section class="panel" aria-labelledby="h-decks">
       <div class="phead"><h2 id="h-decks">Deck records</h2><span class="n" id="n-decks"></span></div>
-      <p class="sub">Every commander in the roster, whether it has been played or not. Click a column heading to sort by it, and again to reverse. Decks that have never been played are dimmed and count towards nothing else on this page. Records and rates follow the pod size and session filters, so a deck that has only been played in other pod sizes shows 0\u20130 here without being dimmed.</p>
-      <div class="scroll"><table>
-        <thead id="decks-head"><tr></tr></thead>
-        <tbody id="decks"></tbody>
-      </table></div>
+      <p class="sub">Every commander in the roster, whether it has been played or not. The pilot buttons narrow the list to one player, and a column heading sorts by that column — click again to reverse. EDHREC shows where each commander ranks among all commanders by decks built (1 is the most popular), and Salt is EDHREC's salt score, a yearly player survey of how annoying a card is to face, from 0 to 4. Both link to the commander's page there. Decks that have never been played are dimmed and count towards nothing else on this page. Records and rates follow the pod size and session filters, so a deck that has only been played in other pod sizes shows 0–0 here without being dimmed.</p>
+      <div class="ctl" style="margin:14px 0 12px">
+        <span class="flabel">Pilot</span>
+        <span class="toggle" role="group" aria-label="Whose decks to show" id="deck-pilots"></span>
+      </div>
+      <div class="deckcols" id="deckcols">
+        <div class="scroll"><table>
+          <thead id="decks-head"><tr></tr></thead>
+          <tbody id="decks"></tbody>
+        </table></div>
+      </div>
     </section>
 
   </div>
 
+</div><!-- /board -->
+
+<dialog id="games-dlg" class="gdlg" aria-labelledby="games-title">
+  <div class="ghead"><h2 id="games-title">Game details</h2><button type="button" class="gclose" id="games-close">Close</button></div>
+  <p class="sub" id="games-scope"></p>
+  <div id="games-body"></div>
+</dialog>
+
 <section class="editor" aria-labelledby="h-log" id="editor" hidden>
   <div class="phead"><h2 id="h-log">The log</h2><span class="n">one game per line</span></div>
   <p class="sub" style="max-width:66ch">Only you see this — the panel stays hidden unless the page is opened with <code>?edit</code> on the end of the address.
-  The only thing this page fetches is commander detail from Scryfall, and only for commanders it has no data for yet. Refresh card data does that lookup on demand; Save updated copy then writes a fresh file with the results and your current log baked in, after which it never needs to look anything up again.</p>
+  This page loads its fonts from Google Fonts and its charting library from cdnjs on every visit, and counts the visit unless the address carries ?me or ?edit. Beyond that it fetches commander detail from Scryfall, only for commanders it has no data for yet, and each commander's rank from EDHREC, which the browser then keeps for a week. Refresh card data does that lookup on demand; Save updated copy then writes a fresh file with the results and the current log baked in, after which neither lookup runs again.</p>
   <p class="sub" style="max-width:66ch">Format is <code>date | deck(seat) vs deck(seat) … | winner | how it ended | what happened</code>. The last field is optional and unlocks the turn counts and kill stats — write it plainly, like <code>Ryan kills Rudy turn 7</code>, <code>Ricardo kills table turn 12</code>, <code>Ryan concedes turn 12</code> or <code>entire table died turn 8</code>. A bracketed label on the fourth field, like <code>(combat damage)</code>, sets how the win is categorized. Add a line, press update, and every number on this page moves. Pods of any size work; a fifth name makes it a five-player table on its own.</p>
   <label class="sr-only" for="log">Game log</label>
   <textarea id="log" spellcheck="false"></textarea>
@@ -478,7 +600,7 @@ const DECKS = {
   "zurzoth":      ["Ryan","Zurzoth, Chaos Rider"],
 
   "kenrith":      ["Ricardo","Kenrith, the Returned King"],
-  "pantlaza":     ["Ricardo","Pantlaza, Sun's Favored"],
+  "pantlaza":     ["Ricardo","Pantlaza, Sun-Favored"],
   "mindskinner":  ["Ricardo","The Mindskinner"],
   "jin sakai":    ["Ricardo","Jin Sakai, Ghost of Tsushima"],
   "obeka":        ["Ricardo","Obeka, Splitter of Seconds"],
@@ -541,7 +663,8 @@ const ALIASES = {
   "feltothar":"felothar",
   "ferrous":"rokiric",
   "thalia gitrog":"thalia and gitrog",
-  "shay":"shay cormac"
+  "shay":"shay cormac",
+  "sepiroth":"sephiroth"
 };
 const OWNERS={}, SEEDS={};
 Object.keys(DECKS).forEach(k=>{ OWNERS[k]=DECKS[k][0]; SEEDS[k]=DECKS[k][1]; });
@@ -582,7 +705,15 @@ const DEFAULT_LOG = `2026-06-11 | amalia(1) vs kenrith(2) vs camellia(3) | amali
 2026-10-29 | agatha(2) vs thalia and gitrog(3) vs lightning(1) | thalia and gitrog | combat damage | Rudy kills Ryan turn 7, Ricardo kills rudy turn 7
 2026-10-29 | rokiric(1) vs jin sakai(2) vs aloy(3) | jin sakai | combat damage leading to 'loses the game' trigger | Ricardo kills rudy turn 7, Ricardo kills Ryan turn 8
 2026-10-29 | tidus(1) vs loot(2) vs shay cormac(3) | loot | burn and combat damage | Ryan kills both players turn 10
-2026-10-29 | aloy(1) vs ognis(2) vs felothar(3) | aloy | flying combat damage | Rudy kills Ryan turn 11, Rudy kills ricardo turn 12`;
+2026-10-29 | aloy(1) vs ognis(2) vs felothar(3) | aloy | flying combat damage | Rudy kills Ryan turn 11, Rudy kills ricardo turn 12
+2026-11-14 | muckslinger gang(1) vs thalia and gitrog(2) vs agatha(3) vs bello(4) vs sephiroth(5) | muckslinger gang | Jarad life loss (drain) | Tim kills rudy turn 10, Stephen kills everyone else turn 11
+2026-11-14 | bello(1) vs hope estheim(2) vs toph(3) vs thalia and gitrog(4) vs zurzoth(5) | zurzoth | burn | Ryan kills all players turn 7 burn damage
+2026-11-14 | felothar(1) vs grist(2) vs rocco(3) vs valgavoth(4) | valgavoth | burn | Stephen kills ricardo turn 7, Rudy kills Ryan turn 11, Stephen kills rudy turn 13 burn
+2026-11-14 | ognis(1) vs kasla(2) vs rielle(3) vs jin sakai(4) | ognis | flyers (combat damage) | Ryan kills everyone turn 7 combat damage
+2026-11-14 | katilda(1) vs fantastic four(2) vs sonic(3) vs jin sakai(4) | katilda | combat damage | Ryan kills stephen turn 11, Ryan kills all turn 12 combat damage
+2026-11-14 | mindskinner(1) vs agatha(2) vs zimone(3) vs dihada(4) | agatha | burn | Stephen kills Ricardo turn 8, Ryan kills everyone turn 8 burn
+2026-11-14 | zimone(1) vs muckslinger gang(2) vs purphoros(3) vs grist(4) | muckslinger gang | burn | Stephen kills all players turn 9 burn
+2026-11-14 | sephiroth(1) vs rielle(2) vs thalia and gitrog(3) vs zurzoth(4) | rielle | burn | Stephen kills Ryan and ricardo turn 8, Stephen kills rudy turn 9`;
 
 let PALETTE=[], SEAT_TINTS=[], GOLD, DIMC, RULE, SUNK, PANEL, INK, LAST_GS=null;
 const cssv=n=>getComputedStyle(document.documentElement).getPropertyValue(n).trim();
@@ -598,15 +729,16 @@ let GAMES=[], SIZES=null, DATES=null, FORMMODE="wins", KILLMODE="stalled", chart
 let LOG_MODIFIED=null, parseError=false;
 /* The day this file was last changed. Bump it when you edit the page
    itself; the log has its own dates in the sessions dropdown. */
-const BUILD_DATE="2026-11-01";
-let DECKROWS=[], DECKSORT={col:"rate",dir:-1};
+const BUILD_DATE = "2026-11-15";
+let DECKROWS=[], DECKSORT={col:"rate",dir:-1}, DECKPILOT="all";
+/* fewer games than this and a record is too thin to rank against the others */
+const PROVISIONAL=5;
 const VIEW_HTML=document.getElementById("view").innerHTML;
 function teardown(){
   Object.keys(charts).forEach(k=>{ try{charts[k].destroy();}catch(e){} delete charts[k]; });
 }
 
 /* ── Parsing ─────────────────────────────────────────────────────────── */
-const PLAYERS_ALL=["Ryan","Ricardo","Rudy","Stephen"];
 function canon(d){ d=d.trim().toLowerCase(); return ALIASES[d]||d; }
 
 /* Reads the free-text notes column. Understands the shapes actually used:
@@ -638,7 +770,7 @@ function parseNotes(txt,players){
       if(got) return;
     }
     m=c.match(/^(.*?)\s+concedes?\s+turn\s+(\d+)/i);
-    if(m){ const p=who(m[1]); events.push({killer:null,victims:p?[p]:[],turn:parseInt(m[2],10)}); return; }
+    if(m){ const p=who(m[1]); events.push({killer:null,victims:p?[p]:[],turn:parseInt(m[2],10),conceded:true}); return; }
     m=c.match(/^(?:the\s+)?(?:entire\s+|whole\s+)?(?:table|everyone|everybody|all)\s+(?:died|dies|die|wiped|was\s+wiped)\s+turn\s+(\d+)/i);
     if(m){ events.push({killer:null,victims:"ALL",turn:parseInt(m[1],10)}); return; }
     m=c.match(/^(.*?)\s+goes\s+infinite\s+turn\s+(\d+)/i);
@@ -708,7 +840,7 @@ function parseLog(txt){
       const batch=[];
       v.forEach(p=>{
         dead[p]=1;
-        const d={player:p,turn:ev.turn,by:credit||null,ending:false,kind:null};
+        const d={player:p,turn:ev.turn,by:credit||null,ending:false,kind:null,conceded:!!ev.conceded};
         deaths.push(d); batch.push(d);
       });
       /* if one player or fewer is left standing, this event ended the game */
@@ -746,14 +878,14 @@ function parseLog(txt){
 
 function normRoute(t){
   t=(t||"").toLowerCase();
+  /* burn, life loss and drain are all damage that skips combat */
+  const direct=/burn|drain|ignition|life loss|damage to (each|all|every)|ping/;
   if(/combo|infinite|loop/.test(t)) return "Combo";
   /* naming both is one finish, not two \u2014 it gets its own category so the
      categories still add up to the number of games */
-  if(/combat/.test(t)&&/burn|ignition|life loss|damage to (each|all|every)|ping/.test(t))
-    return "Combat damage and burn";
+  if(/combat/.test(t)&&direct.test(t)) return "Combat and direct damage";
   if(/combat/.test(t)) return "Combat damage";
-  if(/drain/.test(t)) return "Life drain";
-  if(/burn|ignition|life loss|damage to (each|all|every)|ping/.test(t)) return "Burn";
+  if(direct.test(t)) return "Direct damage";
   if(/mill/.test(t)) return "Mill";
   if(/token|swarm|creature|flyer|flier|counter|attack|realms|inkshield|army/.test(t)) return "Board presence";
   return null;
@@ -822,50 +954,44 @@ const pct=(a,b)=>b?(a/b*100):0;
 const fmt=v=>(Math.round(v*10)/10).toFixed(1)+"%";
 
 /* ── Signature: the table ring ───────────────────────────────────────── */
-function drawRing(st, size){
-  const seats=Object.keys(st.seat).map(Number).sort((a,b)=>a-b);
-  if(!seats.length) return '<p class="empty">No seats to draw yet.</p>';
-  /* Share of the wins in view, so the circle always adds to a whole.
-     Largest remainder at one decimal keeps the printed figures exact. */
-  const exact=seats.map(k=>pct(st.seat[k].w,st.n));
-  const tenths=exact.map(v=>v*10), fl=tenths.map(Math.floor);
-  let left=Math.round(tenths.reduce((a,b)=>a+b,0))-fl.reduce((a,b)=>a+b,0);
-  const ord=tenths.map((v,i)=>({i:i,r:v-fl[i]})).sort((a,b)=>b.r-a.r);
-  for(let j=0;j<ord.length&&left>0;j++,left--) fl[ord[j].i]++;
-  const vals=fl.map(v=>v/10), whole=vals.every(v=>v===Math.round(v));
-  const shown={}; seats.forEach((k,i)=>shown[k]=whole?vals[i].toFixed(0):vals[i].toFixed(1));
-  const shareOf={}; seats.forEach((k,i)=>shareOf[k]=exact[i]);
-  const n=seats.length, C=200, R=118, nodeR=n>=6?46:(n>=5?49:53), circ=2*Math.PI*nodeR;
-  let s='<svg viewBox="0 0 400 400" width="100%" role="img" aria-label="Round table diagram of win rate by seat position">';
-  s+='<title>Win rate by seat</title>';
-  s+='<circle cx="200" cy="200" r="'+R+'" fill="none" stroke="'+RULE+'" stroke-width="1" stroke-dasharray="3 7"/>';
-  for(let a=0;a<360;a+=45){
-    const rad=(a-90)*Math.PI/180, x=C+Math.cos(rad)*R, y=C+Math.sin(rad)*R;
-    s+='<circle cx="'+x.toFixed(1)+'" cy="'+y.toFixed(1)+'" r="1.6" fill="'+RULE+'"/>';
-  }
-  const szLabel=Array.isArray(size)?(size.length===1?size[0]+"-player":size.slice().sort((a,b)=>a-b).join(" + ")+" player"):String(size);
-  s+='<text x="200" y="190" text-anchor="middle" font-family="Spectral,serif" font-size="'+(szLabel.length>10?19:25)+'" fill="'+INK+'">'+szLabel+'</text>';
-  s+='<text x="200" y="213" text-anchor="middle" font-family="IBM Plex Mono,monospace" font-size="13" fill="'+DIMC+'">'+st.n+(st.n===1?" game":" games")+'</text>';
-  s+='<text x="200" y="234" text-anchor="middle" font-family="IBM Plex Mono,monospace" font-size="10.5" letter-spacing="1.8" fill="'+DIMC+'">TURN ORDER \u21bb</text>';
-
-  seats.forEach((k,i)=>{
-    const d=st.seat[k], rate=shareOf[k], base=pct(d.exp,st.n), delta=rate-base;
-    const ownRate=pct(d.w,d.n);
-    const rad=(i*360/n-90)*Math.PI/180, x=C+Math.cos(rad)*R, y=C+Math.sin(rad)*R;
-    const good=delta>=0, col=good?GOLD:DIMC;
-    const dash=(Math.max(rate,0)/100*circ).toFixed(1)+" "+circ.toFixed(1);
-    s+='<g><title>Seat '+k+' took '+d.w+' of the '+st.n+' win'+(st.n===1?"":"s")+
-      ' \u2014 '+rate.toFixed(1)+'%, against '+base.toFixed(1)+'% from chance alone. '+
-      'It sat in '+d.n+' game'+(d.n===1?"":"s")+', winning '+ownRate.toFixed(1)+'% of them.</title>';
-    s+='<circle cx="'+x.toFixed(1)+'" cy="'+y.toFixed(1)+'" r="'+nodeR+'" fill="'+SUNK+'" stroke="'+RULE+'"/>';
-    s+='<circle cx="'+x.toFixed(1)+'" cy="'+y.toFixed(1)+'" r="'+nodeR+'" fill="none" stroke="'+col+'" stroke-width="5" stroke-linecap="butt" stroke-dasharray="'+dash+'" transform="rotate(-90 '+x.toFixed(1)+' '+y.toFixed(1)+')"/>';
-    s+='<text x="'+x.toFixed(1)+'" y="'+(y-16).toFixed(1)+'" text-anchor="middle" font-family="IBM Plex Mono,monospace" font-size="10.5" letter-spacing="1.3" fill="'+DIMC+'">SEAT '+k+'</text>';
-    s+='<text x="'+x.toFixed(1)+'" y="'+(y+6).toFixed(1)+'" text-anchor="middle" font-family="IBM Plex Mono,monospace" font-size="'+(n>=5?18:21)+'" fill="'+INK+'">'+shown[k]+'%</text>';
-    s+='<text x="'+x.toFixed(1)+'" y="'+(y+23).toFixed(1)+'" text-anchor="middle" font-family="IBM Plex Mono,monospace" font-size="11" fill="'+DIMC+'">'+d.w+' of '+st.n+'</text>';
-    s+='</g>';
+/* Win rate for each seat in turn order, one row per pod size in view.
+   Seats are only compared with games where they existed: seat 5 is judged on
+   five-player games alone. Gold means more than an even share at that size. */
+const SEAT_NEAR_PTS=10;  /* within 10 percentage points of expected counts as about expected */
+function drawSeatGrid(gs){
+  const sizes=[...new Set(gs.map(g=>g.size))].sort((a,b)=>a-b);
+  if(!sizes.length) return "";
+  const cols=Math.max.apply(null,sizes), t={}, games={};
+  gs.forEach(g=>{ games[g.size]=(games[g.size]||0)+1;
+    g.seats.forEach(s2=>{ const k=g.size+"-"+s2.seat; t[k]=t[k]||{n:0,w:0}; t[k].n++; if(s2.deck===g.winner) t[k].w++; }); });
+  /* explicit column widths: a label column, then equal seat columns */
+  let h='<div class="scroll gridwrap"><table class="seatgrid"><colgroup><col class="lab">'+'<col>'.repeat(cols)+'</colgroup><thead><tr><th></th>';
+  for(let k=1;k<=cols;k++) h+='<th><i class="w">Seat </i>'+k+'</th>';
+  h+='</tr></thead><tbody>';
+  sizes.forEach(n=>{
+    const even=100/n;
+    h+='<tr><th scope="row"><b>'+n+'-player</b><span>'+nGames(games[n])+'</span><span>'+Math.round(even)+'% expected</span></th>';
+    for(let k=1;k<=cols;k++){
+      if(k>n){ h+='<td class="none"></td>'; continue; }
+      const c=t[n+"-"+k]||{n:0,w:0}, rate=c.n?100*c.w/c.n:0;
+      /* how far from expected, from -1 (no wins) through 0 (exactly expected)
+         to +1 (twice expected or better); the tint deepens with the gap */
+      const gap=c.n?Math.max(-1,Math.min(1,(rate-even)/even)):0, mag=Math.abs(gap);
+      /* Three colors, never blended into each other (no orange): yellow within
+         10 points of expected, red below that, green above. Red and green
+         deepen until they reach no wins, or twice expected. */
+      const pts=Math.abs(rate-even);
+      const band=!c.n||pts<=SEAT_NEAR_PTS?"mid":(rate<even?"lo":"hi");
+      const depth=band==="mid"?70:Math.round(45+55*Math.min(1,(pts-SEAT_NEAR_PTS)/Math.max(1,even-SEAT_NEAR_PTS)));
+      const hue='color-mix(in srgb,var(--tint-'+band+') '+depth+'%,var(--felt-2))';
+      const tint=' style="background:color-mix(in srgb,'+hue+' var(--tint-amt),var(--felt-2));border-color:color-mix(in srgb,var(--tint-'+band+') '+Math.round(depth*0.8)+'%,var(--rule))"';
+      h+='<td class="'+(band==="hi"?"up":band==="lo"?"down":"near")+'" data-gap="'+gap.toFixed(3)+'" data-depth="'+depth+'"'+tint+' title="'+esc("Seat "+k+" in "+n+"-player games: won "+c.w+" of "+c.n+
+        " ("+Math.round(rate)+"%). "+Math.round(even)+"% would be expected.")+'">'+
+        '<b>'+Math.round(rate)+'%</b><span>'+c.w+'<i class="of"> of </i><i class="sl">/</i>'+c.n+'</span></td>';
+    }
+    h+='</tr>';
   });
-  s+='</svg>';
-  return s;
+  return h+'</tbody></table></div>';
 }
 
 /* ── Doughnuts ───────────────────────────────────────────────────────── */
@@ -877,8 +1003,7 @@ function drawRing(st, size){
 /* Pod members with nothing logged yet. They get a card of their own so the
    roster stays honest about who is meant to be here. */
 const ABSENT = [
-  {name:"John", line:"Awaiting more data."},
-  {name:"Tim",  line:"Awaiting more data."}
+  {name:"John", line:"Awaiting more data."}
 ];
 
 const CARD_DATA = {
@@ -907,6 +1032,77 @@ const GOATCOUNTER_CODE = "podlog";
    pressed Save updated copy there is nothing missing, so this does nothing
    and costs no requests. Set to false to only ever look up on the button. */
 const AUTO_LOOKUP = true;
+
+/* EDHREC commander rank. Scryfall's edhrec_rank places a card among ALL
+   cards, which is the wrong number for a commander, so the rank comes from
+   EDHREC's own commander page data instead: rank among commanders, and how
+   many decks are built around it. The endpoint is undocumented; if it
+   refuses or changes shape the column shows a plain link and no number.
+   To route through a proxy that mirrors the same paths, change this base. */
+const EDHREC_BASE = "https://json.edhrec.com/pages/commanders/";
+const EDH_TTL = 7*24*3600*1000;          /* re-ask after a week */
+const EDH_KEY = "podlog.edhrec.v3";
+const EDH_DATA = {};   /* filled by Save updated copy */
+let EDH_STATE="idle", edhBusy=false;
+function edhSlug(name){
+  return String(name).normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase()
+    .replace(/&/g," ").replace(/[^a-z0-9\s-]/g,"").trim().replace(/[\s-]+/g,"-");
+}
+/* a partner pair shares one page; EDHREC lists the two names in alphabetical order */
+function edhSlugs(short){
+  const n=seedNames(short).map(edhSlug).filter(Boolean);
+  if(n.length<2) return n;
+  const a=n.slice().sort(); return [a.join("-"),a.slice().reverse().join("-")];
+}
+function edhRead(j){
+  const c=(j&&j.container&&j.container.json_dict&&j.container.json_dict.card)||(j&&j.card)||null;
+  if(!c) return null;
+  /* Salt score: EDHREC's yearly survey of how much a card annoys the table,
+     0 to 4. The field's name is not documented, so the likely ones are tried;
+     a partner pair with no score of its own takes the average of its two cards. */
+  const num=v=>typeof v==="number"&&isFinite(v)?v:null;
+  let salt=num(c.salt); if(salt===null) salt=num(c.salt_score); if(salt===null) salt=num(j&&j.salt);
+  let pairAvg=false;
+  if(salt===null&&Array.isArray(c.cards)){
+    const parts=c.cards.map(x=>num(x&&x.salt)).filter(v=>v!==null);
+    if(parts.length){ salt=parts.reduce((a,b)=>a+b,0)/parts.length; pairAvg=parts.length>1; }
+  }
+  const rank=typeof c.rank==="number"&&c.rank>=1?c.rank:null;
+  if(rank===null&&salt===null) return null;
+  return {rank:rank,decks:num(c.num_decks),salt:salt,saltAvg:pairAvg};
+}
+function edhLoadCache(){
+  try{ const o=JSON.parse(localStorage.getItem(EDH_KEY)||"{}"), now=Date.now();
+    Object.keys(o).forEach(k=>{ const e=o[k]; if(!DECKS[k]||EDH_DATA[k]||!e) return;
+      /* a rank is kept for a week; "no page found" is asked again after a day */
+      if(now-e.t<(typeof e.rank==="number"?EDH_TTL:24*3600*1000)) EDH_DATA[k]=e; });
+  }catch(e){}
+}
+function edhSaveCache(){ try{ localStorage.setItem(EDH_KEY,JSON.stringify(EDH_DATA)); }catch(e){} }
+async function refreshEdhrec(force){
+  if(edhBusy) return null;
+  edhBusy=true;
+  /* an entry saved before salt scores were read counts as missing */
+  const todo=Object.keys(DECKS).filter(k=>force||!EDH_DATA[k]||EDH_DATA[k].salt===undefined);
+  let next=0, got=0, fails=0, stop=false;
+  const one=async k=>{
+    for(const slug of edhSlugs(k)){
+      try{
+        const r=await fetch(EDHREC_BASE+slug+".json");
+        if(r.ok){ const d=edhRead(await r.json());
+          EDH_DATA[k]={slug:slug,rank:d?d.rank:null,decks:d?d.decks:null,salt:d?d.salt:null,saltAvg:!!(d&&d.saltAvg),t:Date.now()}; got++; fails=0; return; }
+        /* no page under that name (EDHREC answers 403): try the other order, if any */
+      }catch(e){ if(++fails>=3) stop=true; return; }   /* refused or offline: stop asking */
+    }
+    EDH_DATA[k]={slug:null,rank:null,decks:null,salt:null,saltAvg:false,t:Date.now()};
+  };
+  const worker=async()=>{ while(next<todo.length&&!stop){ await one(todo[next++]); if(got&&got%10===0&&DECKROWS.length) paintDecks(); } };
+  await Promise.all([worker(),worker(),worker()]);
+  edhBusy=false; EDH_STATE=stop?"blocked":"done";
+  edhSaveCache();
+  if(got&&typeof render==="function"&&GAMES.length) render(); else if(DECKROWS.length) paintDecks();
+  return {asked:todo.length,got:got,blocked:stop};
+}
 
 const TAGS=[
   [/\+1\/\+1 counter/i,"piling on counters"],
@@ -954,7 +1150,7 @@ function cardCell(short){
       '">'+esc(n)+'</a>').join('<span class="amp"> + </span>')+'</span>';
   const shown=seeds.length?seeds:[titleCase(short)];
   const tip=seeds.length?"Not looked up on Scryfall yet \u2014 this opens a commander search instead."
-                        :"No printed name on file for \u201c"+short+"\u201d. Add it to DECKS.";
+                        :"No printed card name on file.";
   return '<span class="cardcell" data-short="'+esc(short)+'">'+shown.map(n=>
     '<a class="card loose" href="'+esc(searchURL(n))+'" target="_blank" rel="noopener" title="'+esc(tip)+
     '">'+esc(n)+'</a>').join('<span class="amp"> + </span>')+'</span>';
@@ -1018,10 +1214,15 @@ function pack(c){
   return {ci:(c.color_identity||[]).slice()
             .sort((a,b)=>"WUBRG".indexOf(a)-"WUBRG".indexOf(b)).join(""),
           mv:typeof c.cmc==="number"?c.cmc:null,
-    tag:tagOf((face.oracle_text||"")+" "+(c.oracle_text||"")), img:img};
+    tag:tagOf((face.oracle_text||"")+" "+(c.oracle_text||"")), img:img,
+    /* EDHREC: Scryfall carries both the card's popularity rank and a link */
+    er:typeof c.edhrec_rank==="number"?c.edhrec_rank:null,
+    eu:(c.related_uris&&c.related_uris.edhrec)||null};
 }
 let looking=false, LOOKUP_MSG="";
-function missingCards(){ return Object.keys(DECKS).filter(sh=>!CARD_DATA[sh]); }
+/* an entry saved before EDHREC data existed counts as missing, so a saved
+   copy picks the rank up on its next lookup */
+function missingCards(){ return Object.keys(DECKS).filter(sh=>!CARD_DATA[sh]||CARD_DATA[sh].er===undefined); }
 async function refreshCards(report,only){
   if(looking) return;
   looking=true;
@@ -1091,7 +1292,8 @@ async function refreshCards(report,only){
       ci:["W","U","B","R","G"].filter(c=>ci[c]).join(""),
       mv:mvs.length?Math.round(mvs.reduce((a,b)=>a+b,0)/mvs.length*10)/10:null,
       tag:(parts.find(p2=>p2.tag)||{}).tag||null,
-      img:parts.length>1?parts.map(p2=>p2.img||null):(parts[0].img||null)};
+      img:parts.length>1?parts.map(p2=>p2.img||null):(parts[0].img||null),
+      er:parts.map(p2=>p2.er), eu:parts.map(p2=>p2.eu)};
     ok++;
   });
   repaintCards(); render();
@@ -1107,7 +1309,7 @@ async function refreshCards(report,only){
 function bakedHTML(){
   const doc=document.documentElement.cloneNode(true);
   const v=doc.querySelector("#view"); if(v) v.innerHTML=VIEW_HTML;
-  ["meta","pods","standings","decks","routes","people","threat","ring","leg-form","ring-note"]
+  ["meta","pods","standings","decks","routes","people","threat","seatgrid","leg-form","seat-note"]
     .forEach(id=>{ const el=doc.querySelector("#"+id); if(el) el.innerHTML=""; });
   ["caution","status"].forEach(id=>{ const el=doc.querySelector("#"+id); if(el) el.textContent=""; });
   const pv=doc.querySelector(".preview"); if(pv) pv.remove();
@@ -1115,6 +1317,8 @@ function bakedHTML(){
      visitor shouldn't inherit, above all the log panel we opened with ?edit */
   const ed=doc.querySelector("#editor"); if(ed) ed.hidden=true;
   const dm=doc.querySelector("#dates"); if(dm){ dm.hidden=true; dm.innerHTML=""; }
+  const dpp=doc.querySelector("#deck-pilots"); if(dpp) dpp.innerHTML="";
+  const gd=doc.querySelector("#games-dlg"); if(gd){ gd.removeAttribute("open"); const gb=gd.querySelector("#games-body"); if(gb) gb.innerHTML=""; }
   const db=doc.querySelector("#dropbtn"); if(db) db.setAttribute("aria-expanded","false");
   const ta=doc.querySelector("#log"); if(ta) ta.textContent="";
   const log=document.getElementById("log").value.replace(/\\/g,"\\\\").replace(/`/g,"\\`").replace(/\$\{/g,"\\${");
@@ -1123,6 +1327,7 @@ function bakedHTML(){
     let t=sc.textContent;
     t=t.replace(/const CARD_DATA = \{[\s\S]*?\n\};/, cardDataBlock());
     t=t.replace(/const DEFAULT_LOG = `[\s\S]*?`;/, "const DEFAULT_LOG = `"+log+"`;");
+    t=t.replace(/const EDH_DATA = \{[^\n]*/, "const EDH_DATA = "+JSON.stringify(EDH_DATA)+";");
     sc.textContent=t;
   });
   return "<!DOCTYPE html>\n"+doc.outerHTML;
@@ -1133,7 +1338,8 @@ function cardDataBlock(){
   return "const CARD_DATA = {\n"+keys.map(k=>{
     const c=CARD_DATA[k];
     return '  '+JSON.stringify(k)+': {name:'+JSON.stringify(c.name)+', ci:'+JSON.stringify(c.ci)+
-      ', mv:'+(c.mv===null?"null":c.mv)+', tag:'+JSON.stringify(c.tag)+', img:'+JSON.stringify(c.img)+'}';
+      ', mv:'+(c.mv===null?"null":c.mv)+', tag:'+JSON.stringify(c.tag)+', img:'+JSON.stringify(c.img)+
+      ', er:'+JSON.stringify(c.er||[])+', eu:'+JSON.stringify(c.eu||[])+'}';
   }).join(",\n")+"\n};";
 }
 
@@ -1151,6 +1357,11 @@ function showCard(name,x,y){
     url=Array.isArray(c.img)?(c.img[i]||null):c.img;
   });
   if(!url) return;
+  /* An open popup sits above everything else on the page, so while one is
+     open the preview has to live inside it to be seen. */
+  const dlg=document.getElementById("games-dlg");
+  const host=dlg&&dlg.open?dlg:document.body;
+  if(preview.parentNode!==host) host.appendChild(preview);
   preview.innerHTML='<img src="'+esc(url)+'" alt="'+esc(name)+'">';
   place(x,y); preview.classList.add("on");
 }
@@ -1169,6 +1380,8 @@ document.addEventListener("mouseout",e=>{
   if(a) preview.classList.remove("on");
 });
 document.addEventListener("scroll",()=>preview.classList.remove("on"),{passive:true});
+(function(){ const dlg=document.getElementById("games-dlg");
+  if(dlg) dlg.addEventListener("scroll",()=>preview.classList.remove("on"),{passive:true}); })();
 
 /* ── The players ──────────────────────────────────────────────────────
    Summaries are assembled from the same numbers shown everywhere else.
@@ -1187,9 +1400,9 @@ function profiles(gs){
       if(g.turns&&s.deck===g.winner) p.winTurns.push(g.turns);
       p.seats[s.seat]=(p.seats[s.seat]||0)+1;
       p.seatSum+=s.seat;
-      const d=p.decks[s.deck]=p.decks[s.deck]||{w:0,n:0}; d.n++;
+      const d=p.decks[s.deck]=p.decks[s.deck]||{w:0,n:0,par:0}; d.n++; d.par+=1/g.size;
       const won=s.deck===g.winner;
-      if(won){ p.w++; d.w++; const r=route(g.how); p.routes[r]=(p.routes[r]||0)+1; }
+      if(won){ p.w++; d.w++; if(g.turns) (d.wt=d.wt||[]).push(g.turns); const r=route(g.how); p.routes[r]=(p.routes[r]||0)+1; }
       p.seq.push(won?1:0);
       if(g.deaths&&g.deaths.length){
         const order=g.deaths.slice().sort((a,b)=>a.turn-b.turn);
@@ -1245,10 +1458,20 @@ function rateColor(pctVal){
   return "rgb("+c.join(",")+")";
 }
 const deckName=k=>{const n=cardNames(k); return shortName(n.length?n[0]:(SEEDS[k]||titleCase(k)));};
+/* Average turn a deck's wins came on, counting only wins with a turn noted. */
+function winTurn(v){ return v.wt&&v.wt.length?v.wt.reduce((a,b)=>a+b,0)/v.wt.length:null; }
+/* Best deck: the highest win rate. A tie goes to the deck that wins on the
+   earliest turn on average; a deck with no timed win loses that tiebreak.
+   After that, more wins, then name. */
 function topDeck(decks){
   const e=Object.entries(decks).filter(x=>x[1].w>0);
   if(!e.length) return null;
-  e.sort((a,b)=>b[1].w-a[1].w||pct(b[1].w,b[1].n)-pct(a[1].w,a[1].n)||b[1].n-a[1].n);
+  e.sort((a,b)=>{
+    const ra=a[1].w/a[1].n, rb=b[1].w/b[1].n; if(ra!==rb) return rb-ra;
+    const ta=winTurn(a[1]), tb=winTurn(b[1]);
+    if(ta!==tb){ if(ta===null) return 1; if(tb===null) return -1; return ta-tb; }
+    return (b[1].w-a[1].w)||a[0].localeCompare(b[0]);
+  });
   return e[0];
 }
 function mostPlayed(decks){
@@ -1279,33 +1502,33 @@ function summarize(name,p,sup,dst){
 
   /* 1. the record, tested rather than asserted */
   if(p.n<3){
-    C.push(name+" is "+W+"\u2013"+L+" so far \u2014 too few games to say anything the next session couldn't overturn.");
+    C.push(name+" has played "+nGames(p.n)+" so far ("+W+"\u2013"+L+"), which is too few to say much yet.");
   } else {
     const hi=tailProb(p.probs,W,true), lo=tailProb(p.probs,W,false);
     const odd=Math.min(hi,lo), notable=odd<=0.05&&p.n>=12;
-    let line=name+" is "+W+"\u2013"+L+", winning "+got.toFixed(1)+"% where his seats owed "+owed.toFixed(1)+"%";
-    if(W===0&&p.n>=3){
-      line=name+" has sat down "+p.n+" times without one falling his way, against the "+owed.toFixed(1)+
-        "% those seats owed him";
-    }
-    if(notable) line+=" \u2014 "+(W>p.exp?"the best conversion at the table, and far enough clear to mean something: a run this good"
-      :"a cold run long enough to clear the noise bar: a stretch this quiet")+
-      " turns up by chance about "+Math.round(odd*100)+"% of the time.";
-    else {
-      /* Three bands rather than two, so a tiny change in probability can't
-         flip the wording from "significant" to "nothing to see". */
-      const gap=Math.abs(W-p.exp), ahead=W>p.exp;
-      if(gap<0.5)
-        line+=", which is par to within a rounding error.";
-      else if(odd<=0.15&&p.n>=12)
-        line+=" \u2014 "+(ahead?"ahead of":"under")+" par by more than luck usually accounts for, "+
-              "though not by enough to rule luck out.";
-      else if(gap<1.5)
-        line+=ahead?", a shade ahead of par, though on "+p.n+" games that gap is well inside noise."
-                   :", a little under par, which over "+p.n+" games is well within normal variation.";
-      else
-        line+=", "+(ahead?"ahead of":"under")+" par, though over "+p.n+" games that is still inside normal variation.";
-    }
+    const gap=Math.abs(W-p.exp), ahead=W>p.exp;
+    const chance=odd*100<1?"comes up by chance less than 1% of the time":"only comes up by chance about "+Math.round(odd*100)+"% of the time";
+    let line=W===0
+      ? name+" is still looking for a first win after "+p.n+" games. With an equal chance for every seat he would have won about "+owed.toFixed(1)+"% of them."
+      : name+" has won "+W+" of "+p.n+" games ("+got.toFixed(1)+"%). With an equal chance for every seat he would be at about "+owed.toFixed(1)+"%.";
+    /* three bands, so a small change in the odds can't flip the wording from
+       "this is real" to "this is nothing" */
+    if(notable)
+      line+=ahead
+        ? " That is too far ahead to put down to luck: a record this good "+chance+"."+
+          (sup.top?" It is the best conversion at the table.":"")
+        : " The cards have not been kind: a run this cold "+chance+".";
+    else if(gap<0.5)
+      line+=" So he is winning almost exactly his share.";
+    else if(odd<=0.15&&p.n>=12)
+      line+=ahead?" He is winning more than his share, though not by enough yet to rule out luck."
+                 :" He is winning less than his share, though it could still be a run of bad luck.";
+    else if(gap<1.5)
+      line+=ahead?" That is slightly ahead, and close enough to be chance."
+                 :" That is slightly behind, and close enough to be chance.";
+    else
+      line+=ahead?" That is ahead of his share, though over "+p.n+" games it could still be luck."
+                 :" That is behind his share, though over "+p.n+" games it could still be bad luck.";
     C.push(line);
   }
 
@@ -1313,48 +1536,54 @@ function summarize(name,p,sup,dst){
   const rolls=p.seats[1]||0, rollExp=p.probs.reduce((a,b)=>a+b,0);
   if(p.n>=10&&Math.abs(rolls-rollExp)>=2){
     C.push(rolls>rollExp
-      ? "He has the best dice in the pod \u2014 "+rolls+" roll wins in "+p.n+" against about "+
-        rollExp.toFixed(0)+" expected \u2014 "+(W<p.exp?"so the results aren't coming from turn order."
-                                              :"and has turned them into wins.")
-      : "He does it on poor dice, winning the roll "+times(rolls)+" in "+p.n+" games"+
-        " and sitting at an average seat of "+(p.seatSum/p.n).toFixed(1)+".");
+      ? (sup.bestDice
+          ? "He has the best dice in the pod \u2014 "+rolls+" roll wins in "+p.n+" against about "+rollExp.toFixed(0)+
+            " expected \u2014 "+(W<p.exp?"so the results aren't coming from turn order.":"and has turned them into wins.")
+          : "He has gone first "+times(rolls)+" in "+p.n+" games, where about "+rollExp.toFixed(0)+
+            " would be normal, "+(W<p.exp?"so his results are not down to turn order.":"and he has made it count."))
+      : (W>=p.exp
+          ? "He has done it without much help from the dice, going first only "+times(rolls)+" in "+p.n+" games."
+          : "The dice have not helped either: he has gone first only "+times(rolls)+" in "+p.n+" games, where about "+rollExp.toFixed(0)+" would be normal."));
   }
 
   /* 3. what he brings */
   const bits=[];
   if(p.avgCmc!==null&&p.known>=3){
-    if(sup.cheapest) bits.push("the cheapest commanders here at "+p.avgCmc.toFixed(1)+" mana");
-    else if(sup.heaviest) bits.push("the priciest commanders here at "+p.avgCmc.toFixed(1)+" mana");
+    if(sup.cheapest) bits.push("the cheapest commanders at the table ("+p.avgCmc.toFixed(1)+" mana on average)");
+    else if(sup.heaviest) bits.push("the most expensive commanders at the table ("+p.avgCmc.toFixed(1)+" mana on average)");
   }
   if(p.avgColors!==null&&p.known>=3){
-    if(sup.tightestId) bits.push("the tightest color identities at "+p.avgColors.toFixed(1)+" a deck");
-    else if(sup.widestId) bits.push("the widest color spread at "+p.avgColors.toFixed(1)+" colors a deck");
+    if(sup.tightestId) bits.push("the fewest colors ("+p.avgColors.toFixed(1)+" per deck)");
+    else if(sup.widestId) bits.push("the most colors ("+p.avgColors.toFixed(1)+" per deck)");
   }
-  if(sup.widest) bits.push("the widest rotation at "+Object.keys(p.decks).length+" decks");
+  if(sup.widest) bits.push("the most different decks ("+Object.keys(p.decks).length+")");
   const ranked=Object.keys(p.ci||{}).sort((a,b)=>p.ci[b]-p.ci[a]);
   const lead=ranked.filter(c=>p.ci[c]===p.ci[ranked[0]]);
-  if(ranked.length&&p.ci[ranked[0]]/p.known>=0.55)
-    bits.push(list(lead.map(c=>WUBRG[c]))+" in "+p.ci[ranked[0]]+" of his "+p.known+" decks");
-  if(bits.length) C.push("He runs "+list(bits)+".");
+  if(ranked.length&&p.known>=3&&p.ci[ranked[0]]/p.known>=0.55)
+    bits.push(list(lead.map(c=>WUBRG[c]))+" most often ("+p.ci[ranked[0]]+" of his "+p.known+" decks)");
+  if(bits.length) C.push("He plays "+list(bits)+".");
+  if(sup.edhLow)
+    C.push("His commanders are the most popular picks at the table, averaging #"+withCommas(p.edhAvg)+" on EDHREC.");
+  else if(sup.edhHigh)
+    C.push("His commanders are the least common at the table, averaging #"+withCommas(p.edhAvg)+" on EDHREC.");
 
   /* 4. how the wins arrive */
   const rt=Object.keys(p.routes||{}).sort((a,b)=>p.routes[b]-p.routes[a]);
   if(W>=2&&rt.length){
     const top=rt[0], n=p.routes[top];
     const wt=p.winTurns.length?p.winTurns.reduce((a,b)=>a+b,0)/p.winTurns.length:null;
+    const when=wt?" He wins on turn "+wt.toFixed(1)+" on average.":"";
     if(n<2&&rt.length>1){
-      /* one win each way names no favorite \u2014 say so instead of picking one */
-      C.push("His "+numWord(W).toLowerCase()+" wins came one apiece through "+
-        list(rt.map(r=>r.toLowerCase()))+
-        (wt?", on turn "+wt.toFixed(1)+" on average":"")+".");
+      /* one win each way names no favorite, so say that instead of picking one */
+      /* a category like "combat and direct damage" has its own "and", so separate the items clearly */
+      const ways=rt.map(r=>r==="Combat and direct damage"?"a mix of combat and direct damage":r.toLowerCase());
+      C.push("His "+numWord(W).toLowerCase()+" wins each came a different way: "+
+        (ways.length>2?ways.slice(0,-1).join("; ")+"; and "+ways[ways.length-1]:ways.join(" and "))+"."+when);
     } else {
-      let line=(n/W>=0.6? n+" of his "+W+" wins came through "+top.toLowerCase()
-               : "His wins spread across "+rt.length+" different routes, most often "+top.toLowerCase());
-      if(wt) line+=", on turn "+wt.toFixed(1)+" on average";
-      C.push(line+".");
+      C.push((n/W>=0.6? n+" of his "+W+" wins came from "+top.toLowerCase()+"."
+               : "He has won "+rt.length+" different ways, most often with "+top.toLowerCase()+".")+when);
       if(top==="Combo"&&n>=2&&sup.onlyCombo)
-        C.push("He is the only player to have won by combo, and has done it "+
-          times(n)+".");
+        C.push("He is the only one to win with a combo, and he has done it "+times(n)+".");
     }
   }
 
@@ -1362,16 +1591,17 @@ function summarize(name,p,sup,dst){
   const fin=Object.keys(s.finished||{}).reduce((a,v)=>a+s.finished[v],0);
   const wip=Object.keys(s.wiped||{}).reduce((a,v)=>a+s.wiped[v],0);
   const mid=Object.keys(s.targeted||{}).reduce((a,v)=>a+s.targeted[v],0);
-  if(fin+wip+mid>0){
-    if(wip>0&&fin===0&&mid===0)
-      C.push("Every one of his credited kills is a table wipe \u2014 "+wip+
-        " of them, no finishes, no mid-game removals. He wins by removing everyone at once or not at all.");
-    else if(mid===0&&fin+wip>=4)
-      C.push("He has never taken a player out mid-game: all "+(fin+wip)+
-        " of his credited kills were finishes or wipes.");
+  const lat=Object.keys(s.late||{}).reduce((a,v)=>a+s.late[v],0);
+  /* A five-player wipe is four kills in one blow, so these habits are
+     judged on games, not kills: one game is an event, not a pattern. */
+  if(fin+wip+mid+lat>0){
+    if(wip>0&&fin===0&&mid===0&&lat===0&&(s.wipeGames||0)>=2)
+      C.push("All "+wip+" of his kills came from wiping the whole table in a single turn.");
+    else if(mid===0&&lat===0&&fin+wip>=4&&(s.killGames||0)>=3)
+      C.push("Every one of his "+(fin+wip)+" kills came while he was closing out a win.");
     else if(mid>0&&sup.topMid&&sup.midTotal>=3)
-      C.push("He is the pod's most active remover while a game is still live \u2014 "+mid+
-        " of the "+sup.midTotal+" kills that left play going "+(mid===1?"is":"are")+" his"+
+      C.push("He has knocked players out early more than anyone: "+mid+" of the "+sup.midTotal+
+        " kills made with two or more turns still to play "+(mid===1?"was":"were")+" his"+
         (sup.midVictim
           ? ", "+(sup.midVictimN===mid
                    ? (mid===2?"both ":"all "+numWord(mid).toLowerCase()+" ")
@@ -1379,35 +1609,57 @@ function summarize(name,p,sup,dst){
           : "")+".");
   }
 
-
   /* 6. how he goes out */
   if(s.foGames>=3&&s.first>0&&pct(s.first,s.foGames)>=45)
-    C.push("He is also the most targeted, going out first in "+Math.round(pct(s.first,s.foGames))+
-      "% of the games that had a clear first casualty"+
-      (sup.takenBy?", and "+sup.takenBy+" has taken him out mid-game "+times(sup.takenByN):"")+".");
+    C.push("He has been the first one out in "+Math.round(pct(s.first,s.foGames))+
+      "% of the games where one player went out before the rest"+
+      (sup.takenBy?", and "+sup.takenBy+" has knocked him out early "+times(sup.takenByN):"")+".");
   else if(s.foGames>=3&&s.first===0&&(s.turns||[]).length){
     const avg=s.turns.reduce((a,b)=>a+b,0)/s.turns.length;
     if(sup.earliestDeath)
-      C.push("His average death turn of "+avg.toFixed(1)+
-        " is the earliest at the table, so he tends to go down in the short games and survive deep into the long ones.");
+      C.push("When he does go out it is earlier than anyone else, on turn "+avg.toFixed(1)+" on average.");
   }
-  return C.slice(0,6).join(" ");
+  return C.slice(0,7).join(" ");
 }
 
+function plural(n,word){ return n+" "+word+(n===1?"":"s"); }
+function nGames(n){ return n+" game"+(n===1?"":"s"); }
 function times(n){ return n===1?"once":n===2?"twice":n+" times"; }
 function numWord(n){return ["","One","Two","Three","Four","Five","Six","Seven","Eight","Nine"][n]||String(n);}
 
 function drawPeople(gs){
   LAST_GS=gs;
   const sub=document.getElementById("people-sub");
-  if(sub) sub.textContent="Written from the numbers on this page, and rewritten every time you add a game."+
-    (Object.keys(CARD_DATA).length?"":" Press Refresh card data under the log to add color, mana value and what each commander is built to do.");
+  if(sub) sub.textContent="Written from the numbers on this page, and rewritten every time a game is added."+
+    (Object.keys(CARD_DATA).length?"":" Color, mana value and what each commander is built to do appear once card data loads.");
   const P=profiles(gs), box=document.getElementById("people");
-  const names=Object.keys(P).sort((a,b)=>(P[b].w-P[b].exp)-(P[a].w-P[a].exp));
+  /* a record of only a few games is listed after the established ones
+     rather than ranked among them */
+  const names=Object.keys(P).sort((a,b)=>
+    ((P[a].n<PROVISIONAL)-(P[b].n<PROVISIONAL)) || (P[b].w/P[b].n-P[a].w/P[a].n) || (P[b].n-P[a].n) || a.localeCompare(b));
   const shown=names.length+ABSENT.length;
   document.getElementById("n-people").textContent=shown+(shown===1?" pilot":" pilots")+
     (ABSENT.length?", "+ABSENT.length+" yet to appear":"");
-  if(!names.length){ box.innerHTML='<p class="empty"><b>No players yet.</b>Add a game and they show up here.</p>'; return; }
+  if(!names.length){ box.innerHTML='<p class="empty"><b>No players yet.</b>They appear once a game is logged.</p>'; return; }
+  /* EDHREC: the average rank of the commanders each player has brought. */
+  names.forEach(n=>{ const r=Object.keys(P[n].decks).map(edhRank).filter(v=>v!==null).sort((a,b)=>a-b);
+    P[n].edhN=r.length;
+    const sl=Object.keys(P[n].decks).map(edhSalt).filter(v=>v!==null);
+    P[n].saltN=sl.length; P[n].saltAvg=sl.length?sl.reduce((a,b)=>a+b,0)/sl.length:null;
+    P[n].edhAvg=r.length?Math.round(r.reduce((a,b)=>a+b,0)/r.length):null; });
+  /* best dice: the most roll wins above what his games would normally give, and clear of the next player */
+  const diceOver=n=>(P[n].seats[1]||0)-P[n].probs.reduce((a,b)=>a+b,0);
+  const dicePool=names.filter(n=>P[n].n>=10).sort((a,b)=>diceOver(b)-diceOver(a));
+  const bestDiceName=dicePool.length&&diceOver(dicePool[0])>=2&&(dicePool.length<2||diceOver(dicePool[0])>diceOver(dicePool[1]))?dicePool[0]:null;
+  /* best conversion: the most wins for the seats he has had, and clear of the next player */
+  const convOf=n=>P[n].exp>0?P[n].w/P[n].exp:0;
+  const convPool=names.filter(n=>P[n].n>=PROVISIONAL).sort((a,b)=>convOf(b)-convOf(a));
+  const bestConvName=convPool.length&&(convPool.length<2||convOf(convPool[0])>convOf(convPool[1]))?convPool[0]:null;
+  const edhPool=names.filter(n=>P[n].edhN>=3).sort((a,b)=>P[a].edhAvg-P[b].edhAvg);
+  /* only said when two or more players can be compared and the ends are well apart */
+  const edhClear=edhPool.length>=2&&P[edhPool[edhPool.length-1]].edhAvg>=P[edhPool[0]].edhAvg*1.5;
+  const edhLowName=edhClear&&(edhPool.length<2||P[edhPool[0]].edhAvg<P[edhPool[1]].edhAvg)?edhPool[0]:null;
+  const edhHighName=edhClear&&P[edhPool[edhPool.length-1]].edhAvg>P[edhPool[edhPool.length-2]].edhAvg?edhPool[edhPool.length-1]:null;
   const byDecks=names.slice().sort((a,b)=>Object.keys(P[b].decks).length-Object.keys(P[a].decks).length);
   const widest=(byDecks.length>1&&Object.keys(P[byDecks[0]].decks).length>Object.keys(P[byDecks[1]].decks).length)
     ?byDecks[0]:null;
@@ -1419,14 +1671,16 @@ function drawPeople(gs){
   const dst=deathStats(gs);
   const midOf=n=>Object.keys((dst.P[n]||{}).targeted||{}).reduce((a,v)=>a+dst.P[n].targeted[v],0);
   const midTotal=names.reduce((a,n)=>a+midOf(n),0);
-  const topMidName=names.slice().sort((a,b)=>midOf(b)-midOf(a))[0];
+  /* "more than anyone" needs a clear lead, not a tie */
+  const byMid=names.slice().sort((a,b)=>midOf(b)-midOf(a));
+  const topMidName=(byMid.length&&midOf(byMid[0])>=2&&(byMid.length<2||midOf(byMid[0])>midOf(byMid[1])))?byMid[0]:null;
   const comboWins=n=>((P[n].routes||{})["Combo"]||0);
   const comboOwners=names.filter(n=>comboWins(n)>0);
   const deathAvg=n=>{const t=(dst.P[n]||{}).turns||[]; return t.length?t.reduce((a,b)=>a+b,0)/t.length:99;};
   const earliest=names.slice().sort((a,b)=>deathAvg(a)-deathAvg(b))[0];
   const pcol={}; names.forEach((n,i)=>pcol[n]=PALETTE[i%PALETTE.length]);
   box.innerHTML=names.map((n,i)=>{
-    const p=P[n], sup={top:i===0&&p.w-p.exp>0, widest:n===widest&&Object.keys(p.decks).length>=5,
+    const p=P[n], sup={edhLow:n===edhLowName, edhHigh:n===edhHighName, top:n===bestConvName, bestDice:n===bestDiceName, widest:n===widest&&Object.keys(p.decks).length>=5,
       heaviest:n===heaviest&&p.avgCmc>=4, cheapest:n===cheapest&&p.avgCmc<=3.6,
       widestId:n===widestId&&p.avgColors>=2.2, tightestId:n===tightestId&&p.avgColors<=2,
       onlyCombo:comboOwners.length===1&&comboOwners[0]===n,
@@ -1450,29 +1704,35 @@ function drawPeople(gs){
         return k.length?t[k[0]]:0; })()};
     const best=topDeck(p.decks), most=mostPlayed(p.decks);
     const chips=[];
-    if(best) chips.push('<span class="chip" title="'+esc("Their best record of any deck in this selection")+
+    if(best) chips.push('<span class="chip" title="'+esc("His highest win rate in this selection. A tie goes to the deck that wins on the earliest turn on average.")+
       '">Best <b>'+esc(deckName(best[0]))+'</b> '+best[1].w+'\u2013'+(best[1].n-best[1].w)+'</span>');
-    if(most) chips.push('<span class="chip" title="'+esc("The deck they have brought most often in this selection")+
+    if(most) chips.push('<span class="chip" title="'+esc("The deck he has brought most often in this selection")+
       '">Most played <b>'+esc(deckName(most[0]))+'</b> '+most[1].n+'\u00d7</span>');
     const PIP={W:"#efe3c0",U:"#4a8dc4",B:"#5c5560",R:"#d0503c",G:"#4e9a51"};
     const NAME={W:"white",U:"blue",B:"black",R:"red",G:"green"};
     const order=["W","U","B","R","G"].filter(c=>p.ci&&p.ci[c]);
     if(order.length) chips.push('<span class="chip" title="'+
-      esc("How many of their "+p.known+" decks include each color. A three-color commander counts once in each.")+
+      esc("How many of his "+plural(p.known,"deck")+" include each color. A three-color commander counts once in each.")+
       '">Colors <span class="pips">'+
-      order.map(c=>'<span class="pipn" title="'+esc(NAME[c]+" in "+p.ci[c]+" of "+p.known+" decks")+'">'+
+      order.map(c=>'<span class="pipn" title="'+esc(NAME[c]+" in "+p.ci[c]+" of "+plural(p.known,"deck"))+'">'+
         '<i style="background:'+PIP[c]+'"></i>'+p.ci[c]+'</span>').join("")+'</span></span>');
     if(p.avgCmc!==null) chips.push('<span class="chip" title="'+
-      esc("Average mana value of the commanders they've played \u2014 the cost of the card in the command zone, not the deck")+
+      esc("Average mana value of the commanders he has played \u2014 the cost of the card in the command zone, not the deck")+
       '">Avg cmdr mana <b>'+p.avgCmc.toFixed(1)+'</b></span>');
+    if(p.edhAvg!==null) chips.push('<span class="chip" title="'+
+      esc("The average EDHREC rank of the "+plural(p.edhN,"commander")+" he has played in this selection. EDHREC ranks commanders by how many decks are built around them, so a lower number means more popular picks, not stronger ones.")+
+      '">EDHREC avg <b>#'+withCommas(p.edhAvg)+'</b></span>');
+    if(p.saltAvg!==null) chips.push('<span class="chip" title="'+
+      esc("The average EDHREC salt score of the "+plural(p.saltN,"commander")+" he has played in this selection. Salt runs from 0 to 4 and measures how annoying players find a card, so it describes the commanders, not the player.")+
+      '">Avg salt <b>'+p.saltAvg.toFixed(2)+'</b></span>');
 
     else chips.push('<span class="chip" title="'+esc("Wins pure chance owed them across these games")+
       '">Expected <b>'+p.exp.toFixed(1)+'</b> wins</span>');
-    chips.push('<span class="chip" title="'+esc("Average spot in turn order they rolled into; lower means winning more rolls")+
+    chips.push('<span class="chip" title="'+esc("Average spot in turn order he rolled into; lower means winning more rolls")+
       '">Avg seat <b>'+(p.seatSum/p.n).toFixed(1)+'</b></span>');
     return '<article class="person" style="border-left-color:'+pcol[n]+'">'+
       '<div class="ptop"><span class="pname">'+esc(n)+'</span><span class="prate">'+fmt(pct(p.w,p.n))+'</span></div>'+
-      '<p class="pline">'+p.w+'\u2013'+(p.n-p.w)+' \u00b7 '+p.n+' games \u00b7 '+
+      '<p class="pline">'+p.w+'\u2013'+(p.n-p.w)+' \u00b7 '+p.n+' game'+(p.n===1?'':'s')+' \u00b7 '+
       ((p.w-p.exp)>=0?"+":"\u2212")+Math.abs(p.w-p.exp).toFixed(2)+' vs expected</p>'+
       '<p class="psay">'+esc(summarize(n,p,sup,dst))+'</p>'+
       '<div class="chips">'+chips.join("")+'</div></article>';
@@ -1494,34 +1754,70 @@ function drawForm(gs,pcol){
   const sorted=gs.map((g,i)=>({g:g,i:i})).sort((a,b)=>
     a.g.date<b.g.date?-1:a.g.date>b.g.date?1:a.i-b.i).map(x=>x.g);
   const names=Object.keys(pcol).filter(n=>sorted.some(g=>g.seats.some(s=>(OWNERS[s.deck]||"Unassigned")===n)));
-  const labels=["Start"].concat(sorted.map((g,i)=>String(i+1)));
+  /* the axis shows each game's permanent number, so "game 15" is the same game in every view */
+  const labels=["Start"].concat(sorted.map(g=>String(g.no)));
+  /* A line exists only where the player does. It begins at zero just before
+     his first game, has a dot for each game he played, and is drawn dashed
+     and faint across any stretch he missed \u2014 so being away never reads
+     as a losing run, and a newcomer isn't shown trailing from game one. */
   const sets=names.map(name=>{
-    let run=0; const pts=[0];
-    sorted.forEach(g=>{
-      const inIt=g.seats.some(s=>(OWNERS[s.deck]||"Unassigned")===name);
-      if(inIt){
+    const inGame=sorted.map(g=>g.seats.some(s=>(OWNERS[s.deck]||"Unassigned")===name));
+    const first=inGame.indexOf(true), last=inGame.lastIndexOf(true);
+    /* slot 0 is "Start"; slot k is game k. Before his first game and after
+       his last there is no line. A missed game in between carries his total
+       forward with no dot, so an absence is flat and the step lands on the
+       game he came back for. */
+    let run=0; const pts=[null], rad=[0], played=[false];
+    sorted.forEach((g,gi)=>{
+      if(gi<first||gi>last){ pts.push(null); rad.push(0); played.push(false); return; }
+      if(inGame[gi]){
         const won=(OWNERS[g.winner]||"Unassigned")===name;
         run += FORMMODE==="wins" ? (won?1:0) : (won?1:0)-1/g.size;
-      }
-      pts.push(Math.round(run*100)/100);
+        pts.push(Math.round(run*100)/100); rad.push(2.5); played.push(true);
+      } else { pts.push(Math.round(run*100)/100); rad.push(0); played.push(false); }
     });
-    return {label:name,data:pts,borderColor:pcol[name],backgroundColor:pcol[name],
-      borderWidth:2,pointRadius:2.5,pointHoverRadius:5,tension:.18,fill:false,
-      borderDash: FORMMODE==="wins"?[]:[]};
+    if(first>=0) pts[first]=0;                 /* zero, in the slot just before his first game */
+    return {label:name,data:pts,played:played,borderColor:pcol[name],backgroundColor:pcol[name],
+      borderWidth:2,pointRadius:rad,pointHoverRadius:rad.map(r=>r?5:0),pointHitRadius:rad.map(r=>r?6:0),
+      tension:0,fill:false,
+      /* a segment that ends on a game he missed is drawn thin and dashed */
+      segment:{borderDash:ctx=>played[ctx.p1DataIndex]?undefined:[3,5],
+               borderWidth:ctx=>played[ctx.p1DataIndex]?undefined:1.25}};
   });
   document.getElementById("sub-form").textContent = FORMMODE==="wins"
-    ? "Running win total in the order games were played. Flat stretches are droughts; a player's line only moves in games they sat down for."
-    : "Wins minus the share each seat was worth, running. Above zero is running hot, below is running cold, and it stays fair when people miss a night.";
+    ? "Running win total in the order games were played. Each line starts at that player's first game and has a dot for every game he played; a thin dashed stretch means he wasn't at the table. Someone who plays fewer games will have fewer wins, so Vs. expected is the fairer comparison. Click a game to see that night's results."
+    : "Wins minus the share each seat was worth, running. Above zero is running hot, below is running cold. Each line starts at that player's first game, and a thin dashed stretch means he wasn't at the table, so missing a night costs nothing. Click a game to see that night's results.";
   legend("leg-form",names.map(n=>({c:pcol[n],l:n,v:""})));
   if(charts["c-form"]) charts["c-form"].destroy();
   charts["c-form"]=new Chart(document.getElementById("c-form"),{
     type:"line",
     data:{labels:labels,datasets:sets},
     options:{responsive:true,maintainAspectRatio:false,interaction:{mode:"index",intersect:false},
-      plugins:{legend:{display:false},tooltip:{callbacks:{
-        title:it=>it[0].label==="Start"?"Before the first game":("Game "+it[0].label+" \u00b7 "+sorted[+it[0].label-1].date),
-        label:c=>c.dataset.label+": "+(FORMMODE==="wins"?c.parsed.y+(c.parsed.y===1?" win":" wins")
-          :(c.parsed.y>0?"+":"")+c.parsed.y.toFixed(2))}}},
+      /* clicking a game opens that night's games, scrolled to it */
+      onClick:(e,els)=>{ const k=els&&els.length?els[0].index:-1, g=k>0?sorted[k-1]:null;
+        if(g) openGames(g.date,g.no); },
+      onHover:(e,els)=>{ const c=e.native&&e.native.target; if(c) c.style.cursor=els&&els.length&&els[0].index>0?"pointer":"default"; },
+      plugins:{legend:{display:false},tooltip:{
+        /* only the players who were in that game */
+        filter:it=>!!(it.dataset.played&&it.dataset.played[it.dataIndex]),
+        callbacks:{
+        /* the Start slot lists nobody, so there may be nothing to title */
+        title:it=>{ if(!it.length||it[0].label==="Start") return "";
+          const g=sorted[it[0].dataIndex-1]; return g?"Game "+g.no+" \u00b7 "+longDate(g.date)+" \u00b7 "+g.size+"-player":""; },
+        /* one line per seat, in turn order: seat, player, commander, and his
+           running total; the winner's line is gold, and the result follows */
+        label:c=>{ const g=sorted[c.dataIndex-1], st=g&&seatOf(g,c.dataset.label);
+          const tally=FORMMODE==="wins"?c.parsed.y+(c.parsed.y===1?" win":" wins"):(c.parsed.y>0?"+":"")+c.parsed.y.toFixed(2);
+          return st?st.seat+". "+c.dataset.label+" \u2013 "+deckName(st.deck)+" \u00b7 "+tally:c.dataset.label+": "+tally; },
+        labelTextColor:c=>{ const g=sorted[c.dataIndex-1], st=g&&seatOf(g,c.dataset.label);
+          return st&&st.deck===g.winner?TIP_GOLD:TIP_TEXT; },
+        footer:it=>{ if(!it.length||it[0].label==="Start") return "";
+          const g=sorted[it[0].dataIndex-1]; if(!g) return "";
+          const m=gameSummary(g);
+          return "Won by "+m.winner+" \u00b7 "+m.how.toLowerCase()+(m.turns?" \u00b7 turn "+m.turns:""); }},
+        itemSort:(a,b)=>{ const g=sorted[a.dataIndex-1]; if(!g) return 0;
+          const x=seatOf(g,a.dataset.label), y=seatOf(g,b.dataset.label); return (x?x.seat:99)-(y?y.seat:99); },
+        footerFont:{weight:"normal"}, footerMarginTop:8}},
       scales:{
         y:{grid:{color:RULE},border:{color:RULE},ticks:{color:DIMC,font:{family:"IBM Plex Mono"}},
            title:{display:true,text:FORMMODE==="wins"?"Cumulative wins":"Wins above expected",color:DIMC,font:{family:"IBM Plex Mono",size:10}}},
@@ -1541,15 +1837,14 @@ function drawWins(gs){
   el.textContent=known+" of "+all.size+" commanders looked up";
   el.className="n"+(known<all.size?" warn":"");
   document.getElementById("sub-wins").innerHTML=
-    "Every seat in view grouped by what was in the command zone. A deck counts once per color in its "+
-    "identity, so a three-color commander appears in three rows; the rates are seats won out of seats taken, "+
-    "not shares of a whole."+(known<all.size?" Commanders without card data yet are left out.":"");
+    "Win rates by the kind of commander played. A three-color commander counts once under each of its colors, "+
+    "so the color rows overlap and will not add up to 100%."+(known<all.size?" Commanders without card data yet are left out.":"");
   if(!known){
     box.innerHTML = looking
       ? '<p class="empty"><b>Looking up commanders on Scryfall\u2026</b>'+
-        esc(LOOKUP_MSG||"This runs once. Press Save updated copy afterwards and it never runs again.")+'</p>'
+        esc(LOOKUP_MSG||"")+'</p>'
       : '<p class="empty"><b>No card data yet.</b>'+
-        'Color and mana value come from Scryfall \u2014 press Refresh card data under the log.</p>';
+        'Color and mana value come from Scryfall, which hasn\u2019t loaded yet.</p>';
     return;
   }
   const col={}, mv={}, cc={};
@@ -1577,48 +1872,61 @@ function drawWins(gs){
       '<span class="val" style="width:76px">'+r.toFixed(0)+'% of '+d.n+'</span></li>';
   };
   const order=["W","U","B","R","G"].filter(k=>col[k]&&col[k].n>=3);
-  let h='<div class="split3"><div><p class="striphead">By color</p><ul class="strip">'+
+  /* how the popular picks do against the unusual ones */
+  const POPB=[["Top 100",1,100],["101\u2013500",101,500],["501\u20131,000",501,1000],["1,001\u20131,500",1001,1500],
+              ["1,501\u20132,000",1501,2000],["2,001+",2001,1e9]];
+  const pop={};
+  gs.forEach(g=>g.seats.forEach(s2=>{ const rk=edhRank(s2.deck); if(rk===null) return;
+    const bk=POPB.filter(x=>rk>=x[1]&&rk<=x[2])[0][0];
+    pop[bk]=pop[bk]||{n:0,w:0}; pop[bk].n++; if(s2.deck===g.winner) pop[bk].w++; }));
+  const pk=POPB.map(x=>x[0]).filter(k=>pop[k]&&pop[k].n>=3);
+  const showPop=pk.length>=2;
+  let h='<div class="split3'+(showPop?' four':'')+'"><div><p class="striphead">By color</p><ul class="strip">'+
     order.sort((a,b)=>pct(col[b].w,col[b].n)-pct(col[a].w,col[a].n)).map(k=>
       bar(WUBRG_NAME[k],col[k],PIPHEX[k],
-        WUBRG_NAME[k]+" appears in "+col[k].n+" seats and won "+col[k].w)).join("")+
+        WUBRG_NAME[k]+" appears in "+plural(col[k].n,"seat")+" and won "+col[k].w)).join("")+
     '</ul></div>';
   const mk=Object.keys(mv).filter(k=>mv[k].n>=3).sort((a,b)=>parseFloat(a)-parseFloat(b));
   h+='<div><p class="striphead">By mana value</p><ul class="strip">'+
     mk.map(k=>bar(k+" mana",mv[k],"var(--gold)",
-      "Commanders costing "+k+": "+mv[k].n+" seats, "+mv[k].w+" wins")).join("")+
+      "Commanders costing "+k+": "+plural(mv[k].n,"seat")+", "+plural(mv[k].w,"win"))).join("")+
     '</ul></div>';
   const ck=CCNAME.filter(k=>cc[k]&&cc[k].n>=3);
   h+='<div><p class="striphead">By number of colors</p><ul class="strip">'+
     ck.map(k=>bar(k,cc[k],"var(--c5)",k+(k==="Mono"?"-color":k==="Colorless"?"":"-color")+
-      " commanders: "+cc[k].n+" seats, "+cc[k].w+" wins")).join("")+
-    '</ul></div></div>';
-  const lines=["An even draw is worth "+par.toFixed(0)+"% here, so that is the line each bar is trying to beat."];
+      " commanders: "+plural(cc[k].n,"seat")+", "+plural(cc[k].w,"win"))).join("")+
+    '</ul></div>';
+  if(showPop) h+='<div class="pop"><p class="striphead">By EDHREC rank</p><ul class="strip">'+
+    pk.map(k=>bar(k,pop[k],"var(--c6)","Commanders ranked "+k.toLowerCase()+" on EDHREC: "+
+      plural(pop[k].n,"seat")+", "+plural(pop[k].w,"win"))).join("")+'</ul></div>';
+  h+='</div>';
+  const lines=["With an equal chance for every seat, each bar would sit at about "+par.toFixed(0)+"%."];
+  if(showPop) lines.push("EDHREC rank is about how many people build a commander, so the last chart compares popular picks with unusual ones, not strong with weak.");
   if(order.length){
     const best=order[0], worst=order[order.length-1];
     if(col[best].n>=5&&pct(col[best].w,col[best].n)>=par*1.4)
-      lines.push("<b>"+WUBRG_NAME[best]+"</b> is carrying, "+pct(col[best].w,col[best].n).toFixed(0)+
-        "% across "+col[best].n+" seats.");
+      lines.push("<b>"+WUBRG_NAME[best]+"</b> decks are doing best, winning "+pct(col[best].w,col[best].n).toFixed(0)+
+        "% of "+col[best].n+" seats.");
     if(col[worst].n>=5&&pct(col[worst].w,col[worst].n)<=par*0.6)
-      lines.push("<b>"+WUBRG_NAME[worst]+"</b> is the one to be suspicious of, "+
-        pct(col[worst].w,col[worst].n).toFixed(0)+"% across "+col[worst].n+" seats.");
+      lines.push("<b>"+WUBRG_NAME[worst]+"</b> decks are having the hardest time, winning "+
+        pct(col[worst].w,col[worst].n).toFixed(0)+"% of "+col[worst].n+" seats.");
   }
   if(mk.length>1){
     const sorted=mk.slice().sort((a,b)=>pct(mv[b].w,mv[b].n)-pct(mv[a].w,mv[a].n));
-    lines.push("On cost, <b>"+sorted[0]+"</b> mana commanders lead at "+pct(mv[sorted[0]].w,mv[sorted[0]].n).toFixed(0)+
-      "%, against "+pct(mv[sorted[sorted.length-1]].w,mv[sorted[sorted.length-1]].n).toFixed(0)+
-      "% for "+sorted[sorted.length-1]+".");
+    lines.push("By cost, <b>"+sorted[0]+"-mana</b> commanders do best at "+pct(mv[sorted[0]].w,mv[sorted[0]].n).toFixed(0)+
+      "%, and "+sorted[sorted.length-1]+"-mana commanders are lowest at "+
+      pct(mv[sorted[sorted.length-1]].w,mv[sorted[sorted.length-1]].n).toFixed(0)+"%.");
   }
   if(ck.length>1){
     const cs=ck.slice().sort((a,b)=>pct(cc[b].w,cc[b].n)-pct(cc[a].w,cc[a].n));
     const hi=cs[0], lo=cs[cs.length-1];
-    lines.push("Counting the colors rather than naming them, <b>"+hi.toLowerCase()+"-color</b> commanders win "+
-      pct(cc[hi].w,cc[hi].n).toFixed(0)+"% of their "+cc[hi].n+" seats against "+
-      pct(cc[lo].w,cc[lo].n).toFixed(0)+"% for "+lo.toLowerCase()+"-color \u2014 "+
+    lines.push("<b>"+hi+"-color</b> commanders win "+pct(cc[hi].w,cc[hi].n).toFixed(0)+"% of the time ("+cc[hi].n+
+      " seats) and "+lo.toLowerCase()+"-color commanders "+pct(cc[lo].w,cc[lo].n).toFixed(0)+"%, "+
       (pct(cc[hi].w,cc[hi].n)>=pct(cc[lo].w,cc[lo].n)*2
-        ? "a wide enough spread to be worth watching, though multicolor commanders also tend to be the more built-out decks."
-        : "not far enough apart to read much into yet.")+"");
+        ? "which is a big enough difference to keep an eye on."
+        : "which is not a big enough difference to mean much yet."));
   }
-  lines.push("Colors overlap, so these rows are not independent of each other \u2014 a Jund commander pulls on black, red and green at once.");
+  lines.push("A commander with several colors counts in each of them, so a black, red and green commander shows up in all three rows.");
   h+='<p class="note">'+lines.join(" ")+'</p>';
   box.innerHTML=h;
 }
@@ -1633,7 +1941,7 @@ function drawLength(gs){
     (miss?' The rest are left out of everything below.':"");
   if(!known.length){
     box.innerHTML='<p class="empty"><b>No turn counts in view yet.</b>'+
-      'Add "turn 8" anywhere in a game\'s notes and it starts counting.</p>';
+      'Turn counts appear once games are logged with them.</p>';
     return;
   }
   const ts=known.map(g=>g.turns).sort((a,b)=>a-b);
@@ -1702,7 +2010,8 @@ function deathStats(gs){
     const survivor=OWNERS[g.winner];
     players.forEach(p=>{
       P[p]=P[p]||{games:0,died:0,first:0,turns:[],survived:0,killedBy:{},killed:{},
-        targeted:{},finished:{},wiped:{},late:{},takenBy:{},endKills:0,wipeKills:0,lateKills:0,share:[],foGames:0};
+        targeted:{},finished:{},wiped:{},late:{},takenBy:{},endKills:0,wipeKills:0,lateKills:0,share:[],foGames:0,
+        killGames:0,wipeGames:0};
       P[p].games++;
       if(loneFirst) P[p].foGames++;
       if(g.turns) P[p].share.push(p===survivor?1:null);
@@ -1710,6 +2019,10 @@ function deathStats(gs){
     /* only counts when the first kill left the game running — otherwise
        "first blood" is just another name for "won the game" */
     if(order.some(x=>x.ending&&x.by)) wipeGames++;
+    players.forEach(p=>{
+      if(order.some(x=>x.by===p)) P[p].killGames++;
+      if(order.some(x=>x.by===p&&x.kind==="wipe")) P[p].wipeGames++;
+    });
     if(order.length&&!order.some(x=>x.kind==="stalled"||x.kind==="late")) soloWipe++;
     const fb=order.find(x=>x.by&&(x.kind==="stalled"||x.kind==="late"));
     if(fb){
@@ -1765,17 +2078,14 @@ function drawDeaths(gs,pcol){
   const names=Object.keys(st.P).filter(p=>st.P[p].games);
   const foTotal=Math.max.apply(null,[0].concat(names.map(p=>st.P[p].foGames)));
   document.getElementById("sub-deaths").innerHTML= !st.n
-    ? "Read from the notes column, so only games where the order was written down count here. "+
-      "Nothing in the current selection has any."
-    : "Read from the notes column, so only games where the order was written down count here. "+
-    "Died first is only credited when one player clearly went out ahead of the rest \u2014 when "+
-    "several are wiped on the same turn nobody is charged with it, so that column runs out of the "+
-    foTotal+" games with a lone first casualty. First blood is narrower still, out of the "+st.fbGames+
-    " games where a kill both left the game running and wasn't the winner starting to close \u2014 "+
-    "that is why the two counts don't match. Games and Avg death turn are out of all "+st.n+".";
+    ? "This only covers games where the notes say who went out and when. None of the games in this selection have that."
+    : "This only covers games where the notes say who went out and when. "+
+    "Died first counts a player only when he went out before anyone else; if several players went out on the same turn nobody is counted, which leaves "+
+    nGames(foTotal)+". First blood is the first knockout of a game when it was not part of a game-winning finish, which happened in "+
+    nGames(st.fbGames)+". Games and Avg death turn use all "+st.n+" games with notes.";
   if(!st.n||!names.length){
     box.innerHTML='<p class="empty"><b>No kill notes in view yet.</b>'+
-      'Write something like "Ryan kills Rudy turn 7" in a game\'s notes and this fills in.</p>';
+      'This fills in once games are logged with kill notes.</p>';
     return;
   }
   const shareOf=p=>st.P[p].share.length?st.P[p].share.reduce((a,b)=>a+b,0)/st.P[p].share.length:-1;
@@ -1783,9 +2093,9 @@ function drawDeaths(gs,pcol){
   let h='<div class="scroll"><table class="lean"><thead><tr>'+
     th("Player","Deck owner, from the deck list at the top of the file.")+
     th("Games","Games in this selection that have kill notes and that they played in.")+
-    th("Died first","Times they were the lone first casualty, out of the games that had one. When several go out on the same turn nobody is charged with it.")+
+    th("Died first","How many times he was the first one out, counting only games where one player went out before the rest. If several went out on the same turn, nobody is counted.")+
     th("Avg death turn","Mean turn they were knocked out, counting only the games they actually died in.")+
-    th("First blood","Times they landed the first kill that left the game running and wasn't the winner starting to close.")+
+    th("First blood","Times he landed the first kill that left the game running and wasn't the winner starting to close.")+
     th("Won it","How many of those first-blood games they went on to win.")+
     '</tr></thead><tbody>';
   names.forEach(p=>{
@@ -1795,13 +2105,13 @@ function drawDeaths(gs,pcol){
     h+='<tr><td><span class="swatch" style="background:'+(pcol[p]||GOLD)+'"></span>'+p+'</td>'+
       '<td class="down">'+d.games+'</td>'+
       '<td title="'+
-        esc(d.foGames?p+" was the lone first casualty in "+d.first+" of the "+d.foGames+
-          " games that had one":"No game in view had a single clear first casualty")+'">'+
+        esc(d.foGames?p+" was the first one out in "+d.first+" of the "+nGames(d.foGames)+
+          " where one player went out before the rest":"In this selection, no game had one player go out before the rest")+'">'+
       (d.foGames?d.first+' ('+Math.round(pct(d.first,d.foGames))+'%)':"\u2013")+'</td>'+
       '<td title="'+esc(d.turns.length?p+" was knocked out on turns "+d.turns.slice().sort((a,b)=>a-b).join(", ")
         :"Never knocked out in these games")+'">'+(avg?avg.toFixed(1):"\u2014")+'</td>'+
       '<td class="down" title="'+esc(p+" drew the first non-ending kill in "+(d.firstBlood||0)+" of the "+
-        st.fbGames+" games that had one")+'">'+(d.firstBlood||0)+'</td>'+
+        nGames(st.fbGames)+" that had one")+'">'+(d.firstBlood||0)+'</td>'+
       '<td title="'+
         esc((d.firstBlood||0)?p+" went on to win "+(d.fbWin||0)+" of those "+d.firstBlood
           :"Never drew first blood in these games")+'">'+
@@ -1813,51 +2123,56 @@ function drawDeaths(gs,pcol){
   if(st.fbGames>0){
     const conv=pct(st.fbWins,st.fbGames), par=st.fbExp/st.fbGames*100;
     h+='<div class="fb"><p class="striphead">First blood \u2192 the win</p>'+
-      '<p class="sub" style="margin:0 0 14px">A player killed another player without ending the game in '+
-      Math.round(pct(st.fbGames,st.n))+'% of games ('+st.fbGames+' of '+st.n+'). '+
-      'Drawing first blood resulted in a win for that player '+conv.toFixed(0)+'% of the time. '+
-      (conv>=par*1.6?'Striking first looks like it pays here.'
-       :conv<=par*0.6?'Striking first has tended to draw the table\u2019s attention rather than build a lead.'
-       :'That is close enough to par that it neither helps nor hurts yet.')+
-      (st.fbGames<10?' On '+st.fbGames+' games, treat it as a hint rather than a finding.':'')+'</p>'+
+      '<p class="sub" style="margin:0 0 14px">Someone drew first blood in '+st.fbGames+' of '+nGames(st.n)+' ('+Math.round(pct(st.fbGames,st.n))+
+      '%): the first knockout of the game, when it was not part of a game-winning finish. The player who drew it went on to win '+conv.toFixed(0)+'% of the time. '+
+      (conv>=par*1.6?'So far, drawing first blood has been a good sign.'
+       :conv<=par*0.6?'So far, drawing first blood has not helped; it tends to make that player the next target.'
+       :'So far that is about what chance alone would give.')+
+      (st.fbGames<10?' That is only '+nGames(st.fbGames)+', so do not read too much into it.':'')+'</p>'+
       '</div>';
   }
 
   const lines=[];
-  const byFirst=names.slice().sort((a,b)=>pct(st.P[b].first,st.P[b].foGames||1)-pct(st.P[a].first,st.P[a].foGames||1));
-  const fo=st.P[byFirst[0]];
-  if(fo.first>0&&fo.foGames)
-    lines.push("<b>"+byFirst[0]+"</b> is the first casualty more often than anyone else, in "+
-      Math.round(pct(fo.first,fo.foGames))+"% of the games that had a clear one"+
-      (pct(fo.first,fo.foGames)>=45?" \u2014 often enough to look like the table picking a target."
-        :", which is close to an even share at this table."));
-  const deep=names.filter(p2=>st.P[p2].share.length)
+  /* same rule as the kill tables: say it only with a clear leader and enough
+     games behind both ends of the comparison */
+  const foRate=p2=>pct(st.P[p2].first,st.P[p2].foGames||1);
+  const foPool=names.filter(p2=>st.P[p2].foGames>=4).sort((a,b)=>foRate(b)-foRate(a));
+  if(foPool.length>1&&st.P[foPool[0]].first>=2&&foRate(foPool[0])>foRate(foPool[1])){
+    /* what an even share really is here: one in however many were at the table */
+    const loneGames=gs.filter(g=>{ if(!g.deaths||!g.deaths.length) return false;
+      const o=g.deaths.slice().sort((a,b)=>a.turn-b.turn); return o.filter(x=>x.turn===o[0].turn).length===1; });
+    const evenFo=loneGames.length?100*loneGames.reduce((a,g)=>a+1/g.size,0)/loneGames.length:0;
+    const rate=foRate(foPool[0]);
+    lines.push("<b>"+foPool[0]+"</b> has been the first one out more often than anyone: "+st.P[foPool[0]].first+" of the "+st.P[foPool[0]].foGames+
+      " games where one player went out before the rest ("+Math.round(rate)+"%). An even share would be about "+Math.round(evenFo)+"%."+
+      (rate>=evenFo*1.75&&st.P[foPool[0]].foGames>=6?" That is often enough to suggest the table goes after him first.":""));
+  }
+  const deep=names.filter(p2=>st.P[p2].share.length>=5)
     .sort((a,b)=>shareOf(b)-shareOf(a));
   if(deep.length>1){
-    const lo=deep[deep.length-1];
-    lines.push("<b>"+lo+"</b> sees the least of a game before going out, about "+
-      Math.round(shareOf(lo)*100)+"% of the turns played, against "+
-      Math.round(shareOf(deep[0])*100)+"% for "+deep[0]+".");
+    const lo=deep[deep.length-1], hi=deep[0];
+    /* a few points either way is noise; only a real gap is worth a sentence */
+    if(shareOf(hi)-shareOf(lo)>=0.10)
+      lines.push("<b>"+lo+"</b> is usually out earliest, lasting about "+Math.round(shareOf(lo)*100)+
+        "% of a game on average, compared with "+Math.round(shareOf(hi)*100)+"% for "+hi+".");
   }
   const removed=names.map(p2=>({p:p2,by:Object.keys(st.P[p2].takenBy||{})
     .sort((a,b)=>st.P[p2].takenBy[b]-st.P[p2].takenBy[a])[0],
     n:Math.max.apply(null,[0].concat(Object.keys(st.P[p2].takenBy||{}).map(k=>st.P[p2].takenBy[k])))}))
     .filter(x=>x.by&&x.n>=2).sort((a,b)=>b.n-a.n);
   if(removed.length)
-    lines.push("<b>"+removed[0].by+"</b> is the one taking <b>"+removed[0].p+"</b> out mid-game most often ("+
-      times(removed[0].n)+") \u2014 the matrix below has the rest.");
+    lines.push("<b>"+removed[0].by+"</b> has knocked <b>"+removed[0].p+"</b> out early "+times(removed[0].n)+
+      ", more than any other pairing.");
   if(st.n>=4){
     const r=Math.round(pct(st.soloWipe,st.n));
-    lines.push("In "+st.soloWipe+" of the "+st.n+" games with notes, nobody went out until the game "+
-      "was already being ended \u2014 "+
-      "a full table, then over inside a turn or two. "+
-      (r>=40?"That is the shape of a pod where damage spreads thin and nobody commits until they can finish."
-            :"So games here are not purely a race to set up one big turn."));
+    lines.push("In "+st.soloWipe+" of the "+nGames(st.n)+" with notes, nobody was knocked out until the very end: "+
+      "everyone was still in, and then the game was over within a turn or two."+
+      (r>=40?" Games here tend to stay even until someone can finish everyone off."
+            :" So it is not always one big final turn."));
   }
   if(st.wipeGames)
-    lines.push("Kills inside a closing run are excluded from the matrix below, since they are part of "+
-      "winning rather than removal \u2014 but how often games go that way is worth watching on its own.");
-  lines.push("Average death turn counts only the games a player actually died in, so a win doesn't drag it upward.");
+    lines.push("The table below separates those game-ending kills from the ones that left the game going.");
+  lines.push("Avg death turn only counts games where that player was knocked out, so wins do not affect it.");
   h+='<p class="note">'+lines.join(" ")+'</p>';
   box.innerHTML=h;
 }
@@ -1889,28 +2204,24 @@ function drawKills(gs,pcol){
   document.getElementById("sub-kills").innerHTML= (mid+ended+wiped+latek)===0
     ? "Rows are the killer, columns the victim, split by how the kill related to the end of the "+
       "game. Nothing in the current selection has kill notes to place."
-    : "Rows are the killer, columns the victim. Every credited kill falls into one of four kinds, "+
-      "tested in reverse order so none can overlap."+
+    : "Each row is the player who made the kill, and each column is the player he knocked out. "+
+      "Every kill is counted in exactly one of the first four groups:"+
       '<ul class="defs">'+
-        '<li><b>Didn\'t follow up</b> \u2014 the game ran two or more turns afterwards. ('+mid+')</li>'+
-        '<li><b>Late game kill</b> \u2014 the game ended that turn or the next, but the killer did '+
-          'not win it. ('+latek+')</li>'+
-        '<li><b>Part of a finish</b> \u2014 the killer went on to win, and the game ended that turn '+
-          'or the next. ('+ended+')</li>'+
-        '<li><b>Wiped the table</b> \u2014 one player removed every other player on a single turn, '+
-          'with nobody already dead. ('+wiped+')</li>'+
-        '<li><b>Overall</b> \u2014 all four added together. ('+(mid+ended+wiped+latek)+')</li>'+
+        '<li><b>Didn\'t follow up</b> \u2014 he knocked someone out, and the game went on for two or more turns. ('+mid+')</li>'+
+        '<li><b>Late game kill</b> \u2014 he knocked someone out in the last turn or two, but someone else won. ('+latek+')</li>'+
+        '<li><b>Part of a finish</b> \u2014 he knocked someone out in the last turn or two, and won. ('+ended+')</li>'+
+        '<li><b>Wiped the table</b> \u2014 he knocked out every other player in a single turn, before anyone else was out. ('+wiped+')</li>'+
+        '<li><b>Overall</b> \u2014 all four groups added together. ('+(mid+ended+wiped+latek)+')</li>'+
       '</ul>'+
-      "A concession is a death like any other: if it leaves one player standing the game is over "+
-      "and that player is credited with it, and if the game carries on nobody is. A table death "+
-      "with no killer named is credited the same way.";
+      "A concession counts as going out. If it ends the game the winner gets the credit; if the game carries on, nobody does. "+
+      "When the notes do not say who knocked the table out, the winner gets the credit.";
 
   const any=names.some(k=>names.some(v=>cell(k,v)>0));
   if(!any){
     box.innerHTML = (mid+ended)===0
       ? '<p class="empty"><b>No kill notes in view yet.</b>'+
-        'Write something like "Ryan kills Rudy turn 7" in a game\'s notes and this fills in.</p>'
-      : '<p class="empty"><b>Nothing in this bucket yet.</b>'+
+        'This fills in once games are logged with kill notes.</p>'
+      : '<p class="empty"><b>Nothing here yet.</b>'+
         (allMode?"No credited kills in the current selection."
          :wipeMode?"No game in view was won by removing the whole table in one blow."
          :lateMode?"No kill in view landed in the last turn or two from someone who then lost."
@@ -1924,7 +2235,7 @@ function drawKills(gs,pcol){
   let h='<div class="scroll"><table class="matrix"><thead><tr>'+
     '<th style="text-align:left" title="'+esc("Read across a row for who that player removed; read down a column for who removed them.")+
     '"><span class="hint">Killer \u2193 / victim \u2192</span></th>'+
-    names.map(v=>'<th title="'+esc("Times "+v+" was removed, by each player in this bucket")+'"><span class="hint">'+v+'</span></th>').join("")+
+    names.map(v=>'<th title="'+esc("How many times "+v+" was knocked out by each player, in this group")+'"><span class="hint">'+v+'</span></th>').join("")+
     '</tr></thead><tbody>';
   names.forEach(k=>{
     const row=names.map(v=>cell(k,v));
@@ -1933,10 +2244,10 @@ function drawKills(gs,pcol){
         if(names[i]===k) return '<td><span class="cell z">\u00b7</span></td>';
         const a=max?c/max:0;
         return '<td><span class="cell'+(c?"":" z")+'" style="'+(c?'background:rgba(214,169,59,'+(0.12+a*0.55).toFixed(2)+')':'')+
-          '" title="'+esc(k+" took "+names[i]+" out "+times(c)+
-            (wipeMode?" in a single table-wide blow":
-             lateMode?" in the last turn or two of a game they went on to lose":
-             finish?" while closing the game out":" without being able to follow up"))+'">'+
+          '" title="'+esc(k+" knocked "+names[i]+" out "+times(c)+
+            (allMode?" in total, counting every kind of kill":wipeMode?" by clearing the whole table in a single turn":
+             lateMode?" in the last turn or two of a game someone else won":
+             finish?" while closing out a win":" with two or more turns still to play"))+'">'+
           (c||"\u2013")+'</span></td>';
       }).join("")+'</tr>';
   });
@@ -1948,70 +2259,57 @@ function drawKills(gs,pcol){
     inn[k]=names.reduce((a,j)=>a+cell(j,k),0);
   });
   const tot=allMode?(mid+ended+wiped+latek):(wipeMode?wiped:(finish?ended:(lateMode?latek:mid)));
-  const byOut=names.slice().sort((a,b)=>out[b]-out[a]);
-  const byIn=names.slice().sort((a,b)=>inn[b]-inn[a]);
-  const ranked=Object.keys(pairs).sort((a,b)=>pairs[b]-pairs[a]);
+  /* A superlative needs a clear leader: at least two, and strictly more than
+     whoever is next. Ties and one-offs get no sentence at all. */
+  const lead=map=>{ const o=names.slice().sort((a,b)=>map[b]-map[a]);
+    return (map[o[0]]>=2&&(o.length<2||map[o[0]]>map[o[1]]))?o[0]:null; };
+  const outLead=lead(out), inLead=lead(inn);
+  const rankedPairs=Object.keys(pairs).sort((a,b)=>pairs[b]-pairs[a]);
+  const pairLead=(rankedPairs.length&&pairs[rankedPairs[0]]>=2&&
+    (rankedPairs.length<2||pairs[rankedPairs[0]]>pairs[rankedPairs[1]]))?rankedPairs[0]:null;
+  const sumOf=o=>Object.keys(o||{}).reduce((a,v)=>a+o[v],0);
   const lines=[];
+  const pairLine=(lead,here)=>{ const parts=pairLead.split("\u2192"), back=pairs[parts[1]+"\u2192"+parts[0]]||0;
+    return "The most common matchup"+(here?" here":"")+" is <b>"+parts[0]+" knocking out "+parts[1]+"</b> ("+lead+")"+
+      (back?"; "+parts[1]+" has done the same to him "+times(back)+".":"."); };
   if(tot<3&&!lateMode){
-    lines.push("Only "+tot+" kill"+(tot===1?"":"s")+" in this bucket so far \u2014 too few to read anything into.");
+    lines.push("Only "+tot+" kill"+(tot===1?"":"s")+" here so far, which is too few to say anything.");
   } else if(allMode){
-    lines.push("<b>"+byOut[0]+"</b> has the most kills to his name overall, "+out[byOut[0]]+" of "+tot+
-      ", and <b>"+byIn[0]+"</b> has been removed most often, "+times(inn[byIn[0]])+".");
-    const ranked2=Object.keys(pairs).sort((a,b)=>pairs[b]-pairs[a]);
-    if(ranked2.length){
-      const top=ranked2[0], n=pairs[top], parts=top.split("\u2192");
-      const back=pairs[parts[1]+"\u2192"+parts[0]]||0;
-      lines.push("The most frequent pairing in the pod is <b>"+parts[0]+" removing "+parts[1]+"</b>, "+times(n)+", against "+back+" the other way.");
-    }
-    lines.push("Most of this is wipes and finishes, which follow whoever won \u2014 the other three tabs "+
-      "split it up so you can see which kills were anything else.");
+    if(outLead) lines.push("<b>"+outLead+"</b> has the most kills overall: "+out[outLead]+" of "+tot+".");
+    if(inLead) lines.push("<b>"+inLead+"</b> has been knocked out the most, "+times(inn[inLead])+".");
+    if(pairLead) lines.push(pairLine(times(pairs[pairLead]),false));
+    lines.push("Most of these are game-winning kills, so this view mostly shows who wins. The other tabs break it down.");
   } else if(lateMode){
-    lines.push("Every kill here landed in the closing turn or two and the killer still lost \u2014 "+
-      "removing someone at the end is not the same as winning off it.");
-    if(out[byOut[0]]>0&&tot>=3)
-      lines.push("<b>"+byOut[0]+"</b> has the most, "+out[byOut[0]]+" of "+tot+".");
-    if(inn[byIn[0]]>0)
-      lines.push("<b>"+byIn[0]+"</b> is the one removed, "+times(inn[byIn[0]])+".");
-    if(tot<12) lines.push("On "+tot+" kill"+(tot===1?"":"s")+" this is a note rather than a pattern.");
+    lines.push("These are kills made in the last turn or two by someone who did not end up winning.");
+    if(outLead) lines.push("<b>"+outLead+"</b> has made the most: "+out[outLead]+" of "+tot+".");
+    if(inLead) lines.push("<b>"+inLead+"</b> has been on the wrong end of it the most, "+times(inn[inLead])+".");
   } else if(wipeMode){
-    lines.push("<b>"+byOut[0]+"</b> has wiped the table most, "+out[byOut[0]]+" of "+tot+
-      " kills taken this way. A wipe removes everyone at once, so these rows move in groups of "+
-      (names.length-1)+" rather than one at a time.");
-    if(inn[byIn[0]]>0)
-      lines.push("<b>"+byIn[0]+"</b> is on the receiving end most often, "+times(inn[byIn[0]])+" \u2014 but "+
-        "everyone still standing goes down together, so this says more about being alive at the end "+
-        "than about being singled out.");
+    if(outLead) lines.push("<b>"+outLead+"</b> has wiped the table more than anyone, with "+out[outLead]+" of the "+tot+" kills made this way.");
+    lines.push("A wipe takes out everyone at once, so these numbers go up several at a time.");
+    if(inLead)
+      lines.push("<b>"+inLead+"</b> has been caught in a wipe the most, "+times(inn[inLead])+
+        ", though that mostly means he was still in the game at the end, not that anyone was going after him.");
   } else if(finish){
-    lines.push("<b>"+byOut[0]+"</b> has removed the most players while closing, "+out[byOut[0]]+" of "+tot+
-      ". This bucket tracks with winning by design \u2014 read it as who finishes, not who targets.");
-    if(inn[byIn[0]]>0)
-      lines.push("<b>"+byIn[0]+"</b> is swept up in other people's finishes most often, "+times(inn[byIn[0]])+".");
+    if(outLead) lines.push("<b>"+outLead+"</b> has knocked out the most players while closing out a win: "+out[outLead]+" of "+tot+".");
+    lines.push("These kills come with winning, so this shows who finishes games more than who goes after whom.");
+    if(inLead) lines.push("<b>"+inLead+"</b> has been knocked out this way the most, "+times(inn[inLead])+".");
   } else {
-    const evenShare=tot/names.length;
-    if(out[byOut[0]]>0)
-      lines.push("<b>"+byOut[0]+"</b> accounts for most of these, "+out[byOut[0]]+" of "+tot+
-        (out[byOut[0]]>=evenShare*1.8?" \u2014 well above an even share of "+evenShare.toFixed(1)+"."
-          :", against an even share of "+evenShare.toFixed(1)+"."));
-    const zeros=names.filter(n2=>out[n2]===0);
-    if(zeros.length===1)
-      lines.push("<b>"+zeros[0]+"</b> has never removed anyone without going on to win \u2014 "+
-        "all of his credited kills came while closing a game out.");
-    else if(zeros.length>1)
-      lines.push("<b>"+zeros.slice(0,-1).join(", ")+" and "+zeros[zeros.length-1]+
-        "</b> have never removed anyone without going on to win \u2014 "+
-        "all of their credited kills came while closing a game out.");
-    if(inn[byIn[0]]>0)
-      lines.push("<b>"+byIn[0]+"</b> is removed most often, knocked out "+times(inn[byIn[0]])+
-        " by someone who didn't go on to win.");
-    if(ranked.length){
-      const top=ranked[0], n=pairs[top], parts=top.split("\u2192");
-      const back=pairs[parts[1]+"\u2192"+parts[0]]||0;
-      lines.push("Most repeated pairing: <b>"+parts[0]+" removing "+parts[1]+"</b>, "+n+" of "+tot+
-        " ("+Math.round(n/tot*100)+"%). "+
-        (back===0?parts[1]+" has never returned it in this bucket.":parts[1]+" has returned it "+times(back)+"."));
-    }
+    if(outLead) lines.push("<b>"+outLead+"</b> has made the most of these: "+out[outLead]+" of "+tot+".");
+    /* only players whose every kill came in a game they won: none left
+       unfinished here, and none in the late bucket either */
+    const clean=names.filter(n2=>{ const q=st.P[n2]||{};
+      return sumOf(q.targeted)===0&&sumOf(q.late)===0&&(sumOf(q.finished)+sumOf(q.wiped))>=2; });
+    if(clean.length===1)
+      lines.push("<b>"+clean[0]+"</b> has never knocked a player out and then lost: every kill he has made came in a game he won.");
+    else if(clean.length>1)
+      lines.push("<b>"+clean.slice(0,-1).join(", ")+" and "+clean[clean.length-1]+
+        "</b> have never knocked a player out and then lost: every kill they have made came in a game they won.");
+    if(inLead) lines.push("<b>"+inLead+"</b> has been knocked out this way the most, "+times(inn[inLead])+".");
+    if(pairLead) lines.push(pairLine(pairs[pairLead]+" of "+tot,true));
+    if(!lines.length) lines.push("Nobody stands out here; the "+tot+" kills are spread fairly evenly.");
   }
-  if(tot>=3&&tot<12&&!lateMode) lines.push("This bucket holds "+tot+" kills, few enough that one session could rearrange it.");
+  if(tot<12&&(tot>=3||lateMode))
+    lines.push("With only "+tot+" kill"+(tot===1?"":"s")+" here, it is too early to call anything a trend.");
   h+='<p class="note">'+lines.join(" ")+'</p>';
   box.innerHTML=h;
   bindKillToggle(gs,pcol);
@@ -2031,10 +2329,21 @@ function render(){
   const allDates=Object.keys(dates).sort();
 
   /* defaults: four-player only, every session */
-  if(SIZES===null) SIZES=allSizes.indexOf(4)>=0?[4]:allSizes.slice(0,1);
+  /* default view: the four- and five-player pods, whichever exist */
+  if(SIZES===null){
+    SIZES=[4,5].filter(v=>allSizes.indexOf(v)>=0);
+    if(!SIZES.length) SIZES=allSizes.slice(0,1);
+  }
   if(DATES===null) DATES=allDates.slice();
   SIZES=SIZES.filter(v=>allSizes.indexOf(v)>=0);
   DATES=DATES.filter(v=>allDates.indexOf(v)>=0);
+
+  /* The chosen sessions must include at least one with games at the chosen
+     pod sizes. If none does, fall back to every session that has some. This
+     has to happen BEFORE anything is counted: doing it afterwards left the
+     filters saying one thing and the numbers another. */
+  const hasGames=dt=>GAMES.some(g=>g.date===dt&&SIZES.indexOf(g.size)>=0);
+  if(!DATES.some(hasGames)) DATES=allDates.filter(hasGames);
 
   const inView=GAMES.filter(g=>SIZES.indexOf(g.size)>=0&&DATES.indexOf(g.date)>=0);
   const allDatesLive=allDates.filter(dt=>GAMES.some(g=>g.date===dt&&SIZES.indexOf(g.size)>=0));
@@ -2073,10 +2382,13 @@ function render(){
   document.getElementById("dates").innerHTML=
     allDates.map(dt=>{
       const off=perDate[dt]===0;
-      return '<button type="button" data-date="'+dt+'" aria-pressed="'+(DATES.indexOf(dt)>=0&&!off)+'"'+
+      return '<div class="drow"><button type="button" data-date="'+dt+'" aria-pressed="'+(DATES.indexOf(dt)>=0&&!off)+'"'+
         (off?' disabled title="No '+SIZES.join("- or ")+'-player games this session"':'')+'>'+
         '<span class="box"></span>'+prettyDate(dt)+
-        '<span class="cnt">'+(off?"\u2014":perDate[dt])+'</span></button>';
+        '<span class="cnt">'+(off?"\u2014":perDate[dt])+'</span></button>'+
+        (off?'<span class="ddet-sp" aria-hidden="true"></span>'
+            :'<button type="button" class="ddet" data-details="'+dt+'" aria-label="Game details for '+longDate(dt)+
+             '" title="The games from '+longDate(dt)+'">Details</button>')+'</div>';
     }).join("")+
     '<div class="drop-sep"></div><button class="mini" type="button" data-date="__all">'+
     (DATES.length>=usable.length?"Latest only":"Select all")+'</button>';
@@ -2096,7 +2408,8 @@ function render(){
     if(i>=0){ if(SIZES.length>1) SIZES.splice(i,1); } else SIZES.push(v);
     render();
   });
-  document.querySelectorAll("#dates button").forEach(b=>b.onclick=e=>{
+  document.querySelectorAll("#dates button[data-details]").forEach(b=>b.onclick=e=>{ e.stopPropagation(); openGames(b.dataset.details); });
+  document.querySelectorAll("#dates button[data-date]").forEach(b=>b.onclick=e=>{
     e.stopPropagation();
     if(b.dataset.date==="__all"){ DATES=DATES.length>=usable.length?usable.slice(-1):usable.slice(); }
     else toggle(DATES,b.dataset.date);
@@ -2112,42 +2425,46 @@ function render(){
      allDatesLive.length===2?"both sessions":"all "+allDatesLive.length+" sessions"):
     (shown.length===1?prettyDate(shown[0]):shown.length+" of "+allDatesLive.length+" sessions");
   document.getElementById("caution").textContent=
-    gs.length===0?"Nothing logged for that combination \u2014 add a pod size or a session."
-    :"n = "+gs.length+" \u00b7 "+scope+" \u00b7 "+when+
-      (gs.length<30?". Under about 30 games these are stories, not findings.":". Enough to start trusting the wide gaps.");
+    gs.length===0?"Nothing logged for that combination \u2014 select another pod size or session."
+    :nGames(gs.length)+" \u00b7 "+scope+" \u00b7 "+when+
+      (gs.length<30?". With fewer than about 30 games, treat these as early impressions.":". That is enough games for the bigger differences to mean something.");
 
   const view=document.getElementById("view");
   if(!gs.length){
     teardown();
     view.innerHTML='<div class="panel"><p class="empty"><b>Nothing matches that combination.</b>'+
       'Switch a pod size or a session back on above.</p></div>';
+    /* never leave the commander list showing records from a previous view */
+    DECKROWS=Object.keys(DECKS).map(k=>{ const cd=cardOf(k);
+      return {deck:k,name:deckName(k),owner:OWNERS[k]||"",n:0,w:0,ever:GAMES.some(g=>g.seats.some(s2=>s2.deck===k))?1:0,rate:null,wt:null,wtn:0,
+        ci:cd&&cd.ci?cd.ci:null,mv:cd&&typeof cd.mv==="number"?cd.mv:null,er:cd&&cd.er?cd.er:[],eu:cd&&cd.eu?cd.eu:[]}; });
+    paintDecks();
     return;
   }
-  if(!document.getElementById("ring")){ teardown(); view.innerHTML=VIEW_HTML; }
+  if(!document.getElementById("seatgrid")){ teardown(); view.innerHTML=VIEW_HTML; }
 
   const st=compute(gs);
   const setN=(id,v)=>{const e=document.getElementById(id); if(e) e.textContent=v;};
 
   setN("n-table",gs.length+(gs.length===1?" game":" games"));
-  document.getElementById("ring").innerHTML=drawRing(st,SIZES);
-  const seatCounts=Object.keys(st.seat).map(k=>st.seat[k].n);
-  const mixed=Math.min.apply(null,seatCounts)!==Math.max.apply(null,seatCounts);
-  document.getElementById("ring-note").textContent = mixed
-    ? "Later seats only exist in bigger pods, so they sit in fewer games than the early ones. These are shares of the wins either way; hover a seat for the win rate behind it."
-    : "";
+  document.getElementById("seatgrid").innerHTML=drawSeatGrid(gs);
+  document.getElementById("seat-note").textContent="";
 
-  const pl=Object.entries(st.players).sort((a,b)=>(b[1].w-b[1].exp)-(a[1].w-a[1].exp));
+  /* ranked by win rate; a record of only a few games is listed after the rest */
+  const pl=Object.entries(st.players).sort((a,b)=>
+    ((a[1].n<PROVISIONAL)-(b[1].n<PROVISIONAL)) || (b[1].w/b[1].n-a[1].w/a[1].n) || (b[1].n-a[1].n) || a[0].localeCompare(b[0]));
   const pcol={}; pl.forEach((p,i)=>pcol[p[0]]=PALETTE[i%PALETTE.length]);
   setN("n-standings",pl.length+" pilots");
   const sh=document.querySelector("#standings-head tr");
   if(sh) sh.innerHTML=
     th("Player","Deck owner, from the deck list at the top of the file.")+
-    th("W\u2013L","Games won and lost in the current selection.")+
-    th("Rate","Share of their games that they won.")+
-    th("Avg seat","Average spot in turn order they rolled into. Lower means winning more rolls.")+
-    th("Roll win %","How often they rolled into seat one. A fair shuffle gives 33% in a three-player pod, 25% in a four.")+
-    th("Expected","Wins pure chance owed them: a third of each three-player game, a quarter of each four-player one, added up.")+
-    th("Gap","Actual wins minus expected, in wins. Over this many games a gap of about a win either way is ordinary noise.");
+    th("Wins","Games he won in the current selection.")+
+    th("Games","Games he played in the current selection.")+
+    th("Rate","Share of his games that he won. The table is sorted by this.")+
+    th("Avg seat","Average spot in turn order he rolled into. Lower means winning more rolls.")+
+    th("Roll win %","How often he rolled into seat one. A fair shuffle gives 33% in a three-player pod, 25% in a four and 20% in a five.")+
+    th("Expected","How many wins he would have if every seat had an equal chance in every game he played.")+
+    th("Gap","Wins minus expected wins. A difference of about one win either way is normal.");
   document.getElementById("standings").innerHTML=pl.map(([name,d])=>{
     const gap=d.w-d.exp, cls=d.w===0?"zero":(gap>=0?"up":"down");
     const avg=d.seatSum/d.n, first=d.seats[1]||0;
@@ -2158,11 +2475,11 @@ function render(){
       .join(", and ")+" \u2014 "+d.exp.toFixed(2)+" wins if every seat were equal.";
     const gapTip=d.w+" actual wins minus "+d.exp.toFixed(2)+" expected = "+
       ((d.w-d.exp)>=0?"+":"\u2212")+Math.abs(d.w-d.exp).toFixed(2)+
-      " wins. Over "+d.n+" games a gap of about a win either way is ordinary noise.";
+      " wins. Over "+nGames(d.n)+" a difference of about one win either way is normal.";
     return '<tr><td><span class="swatch" style="background:'+pcol[name]+'"></span>'+name+'</td>'+
-      '<td>'+d.w+'\u2013'+(d.n-d.w)+'</td><td>'+fmt(pct(d.w,d.n))+'</td>'+
+      '<td>'+d.w+'</td><td>'+d.n+'</td><td>'+fmt(pct(d.w,d.n))+'</td>'+
       '<td title="'+esc(seatTip)+'">'+avg.toFixed(1)+'</td>'+
-      '<td title="'+esc(name+" went first in "+first+" of their "+d.n+" games.")+'">'+
+      '<td title="'+esc(name+" went first in "+first+" of his "+nGames(d.n)+".")+'">'+
       fmt(pct(first,d.n))+'</td>'+
       '<td class="down" title="'+esc(expTip)+'">'+d.exp.toFixed(2)+'</td>'+
       '<td class="'+cls+'" title="'+esc(gapTip)+'">'+(gap>=0?"+":"\u2212")+
@@ -2174,16 +2491,18 @@ function render(){
      show a dash and are excluded from every other number on the page. */
   const everPlayed={};
   GAMES.forEach(g=>g.seats.forEach(s2=>{ everPlayed[s2.deck]=(everPlayed[s2.deck]||0)+1; }));
+  const winTurns={};
+  gs.forEach(g=>{ if(g.turns) (winTurns[g.winner]=winTurns[g.winner]||[]).push(g.turns); });
   DECKROWS=Object.keys(DECKS).map(k=>{
     const v=st.decks[k]||{n:0,w:0};
-    const cd=cardOf(k);
+    const cd=cardOf(k), wt=winTurns[k]||[];
     return {deck:k, name:deckName(k), owner:OWNERS[k]||"", n:v.n, w:v.w, ever:everPlayed[k]||0,
             rate:v.n?pct(v.w,v.n):null,
+            wt:wt.length?wt.reduce((a,b)=>a+b,0)/wt.length:null, wtn:wt.length,
             ci:cd&&cd.ci?cd.ci:null,
-            mv:cd&&typeof cd.mv==="number"?cd.mv:null};
+            mv:cd&&typeof cd.mv==="number"?cd.mv:null,
+            er:cd&&cd.er?cd.er:[], eu:cd&&cd.eu?cd.eu:[]};
   });
-  const played=DECKROWS.filter(r=>r.ever>0).length;
-  setN("n-decks",played+" of "+DECKROWS.length+" played");
   paintDecks();
 
   const rt=Object.entries(st.routes).sort((a,b)=>b[1]-a[1]);
@@ -2203,6 +2522,62 @@ function render(){
     b.onclick=()=>{FORMMODE=b.dataset.mode;render();};
   });
 }
+/* Everything worth knowing about one game, built from what the notes
+   recorded. How it was won is given as its category; the wording typed
+   into the log stays in the log. */
+/* the tooltip sits on Chart.js's dark box in both themes, so its colors are fixed */
+const TIP_GOLD="#e2b64a", TIP_TEXT="#ffffff";
+function seatOf(g,player){ return g.seats.find(s2=>(OWNERS[s2.deck]||"Unassigned")===player)||null; }
+function gameSummary(g){
+  const out={}; (g.deaths||[]).forEach(d=>{ out[d.player]=d; });
+  const seats=g.seats.slice().sort((a,b)=>a.seat-b.seat).map(s2=>{
+    const who=OWNERS[s2.deck]||"Unassigned", d=out[who], won=s2.deck===g.winner;
+    const result=won?"Won":!d?""
+      :d.conceded?"Conceded on turn "+d.turn
+      :"Out on turn "+d.turn+(d.by?", knocked out by "+d.by:"");
+    return {seat:s2.seat,who:who,deck:s2.deck,won:won,result:result};
+  });
+  return {no:g.no,date:g.date,size:g.size,turns:g.turns||null,how:route(g.how),
+          winner:OWNERS[g.winner]||"Unassigned",seats:seats,noted:(g.deaths||[]).length>0};
+}
+/* One session's games at the pod sizes currently selected, the same games
+   the rest of the page is counting. With a game number, the popup opens
+   scrolled to that game and marks it. */
+function openGames(dt,focusNo){
+  const dlg=document.getElementById("games-dlg"); if(!dlg) return;
+  const gs=GAMES.filter(g=>g.date===dt&&SIZES.indexOf(g.size)>=0).slice().sort((a,b)=>a.no-b.no);
+  if(!gs.length) return;
+  document.getElementById("games-title").textContent=longDate(dt);
+  const sizes=[...new Set(gs.map(g=>g.size))].sort((a,b)=>a-b);
+  const wins={}; gs.forEach(g=>g.seats.forEach(s2=>{ const o=OWNERS[s2.deck]||"Unassigned"; wins[o]=(wins[o]||0)+(s2.deck===g.winner?1:0); }));
+  const tally=Object.keys(wins).sort((a,b)=>wins[b]-wins[a]||a.localeCompare(b)).map(o=>esc(o)+" "+wins[o]).join(" \u00b7 ");
+  document.getElementById("games-scope").innerHTML=
+    nGames(gs.length)+" \u00b7 "+(sizes.length>1?sizes.slice(0,-1).map(v=>v+"-").join(", ")+" and "+sizes[sizes.length-1]:sizes[0])+"-player. Seats are listed in turn order."+
+    '<br><span class="gtally">Wins: '+tally+'</span>';
+  document.getElementById("games-body").innerHTML='<section class="gday">'+
+    gs.map(g=>{ const m=gameSummary(g);
+      return '<article class="gcard'+(m.no===focusNo?' focus':'')+'" data-game="'+m.no+'"><div class="gtop"><b>Game '+m.no+'</b>'+
+        '<span>'+m.size+'-player'+(m.turns?' \u00b7 '+plural(m.turns,"turn"):'')+'</span>'+
+        '<span class="gwin">Won by '+esc(m.winner)+' \u00b7 '+esc(m.how.toLowerCase())+'</span></div>'+
+        '<div class="scroll"><table class="gtab"><thead><tr><th>Seat</th><th>Player</th><th>Commander</th><th>Result</th></tr></thead><tbody>'+
+        m.seats.map(x=>'<tr'+(x.won?' class="won"':'')+'><td>'+x.seat+'</td><td>'+esc(x.who)+'</td><td>'+cardCell(x.deck)+
+          '</td><td>'+esc(x.result||"\u2013")+'</td></tr>').join("")+'</tbody></table></div>'+
+        (m.noted?'':'<p class="gnote">No knockouts were recorded for this game.</p>')+'</article>';
+    }).join("")+'</section>';
+  dlg.scrollTop=0;
+  openDrop(false);
+  if(typeof dlg.showModal==="function"){ try{ dlg.showModal(); }catch(e){ dlg.setAttribute("open",""); } }
+  else dlg.setAttribute("open","");
+  const target=focusNo&&dlg.querySelector('.gcard[data-game="'+focusNo+'"]');
+  if(target){ const head=dlg.querySelector(".ghead");
+    dlg.scrollTop=Math.max(0,target.offsetTop-(head?head.offsetHeight:0)-12); }
+}
+function closeGames(){
+  const dlg=document.getElementById("games-dlg"); if(!dlg) return;
+  preview.classList.remove("on"); if(preview.parentNode===dlg) document.body.appendChild(preview);
+  if(typeof dlg.close==="function"&&dlg.open){ try{ dlg.close(); }catch(e){} }
+  dlg.removeAttribute("open");
+}
 function openDrop(on){
   const m=document.getElementById("dates"), b=document.getElementById("dropbtn");
   if(!m||!b) return;
@@ -2216,6 +2591,12 @@ document.addEventListener("click",e=>{
   } else openDrop(false);
 });
 document.addEventListener("keydown",e=>{ if(e.key==="Escape") openDrop(false); });
+(function(){
+  const dlg=document.getElementById("games-dlg"), x=document.getElementById("games-close");
+  if(x) x.addEventListener("click",closeGames);
+  /* a click on the dimmed area around the popup closes it */
+  if(dlg) dlg.addEventListener("click",e=>{ if(e.target===dlg) closeGames(); });
+})();
 const MONTHS=["January","February","March","April","May","June","July",
   "August","September","October","November","December"];
 function longDate(d){
@@ -2229,7 +2610,10 @@ const DECKCOLS=[
   {key:"ci",    label:"Colors",    tip:"Color identity of the commander, not of the deck.", dir:1},
   {key:"mv",    label:"Mana",      tip:"Mana value of the commander. A partner pair is averaged.", dir:1},
   {key:"rec",   label:"W\u2013L", tip:"Games this deck won and lost in the current selection. A deck that hasn't been played shows 0\u20130.", dir:-1},
-  {key:"rate",  label:"Rate",      tip:"Share of this deck's games that it won. Shaded red at 0% through gold to green at 100%; the number says the same thing.", dir:-1}
+  {key:"rate",  label:"Rate",      tip:"Share of this deck's games that it won. Shaded red at 0% through gold to green at 100%; the number says the same thing.", dir:-1},
+  {key:"wt",    label:"Avg win turn", tip:"The average turn this deck won on, counting only wins where the turn was noted. Lower means it wins faster. A dash means no timed win in this selection.", dir:1},
+  {key:"er",    label:"EDHREC",    tip:"Rank among commanders on EDHREC, by how many decks are built around it; 1 is the most popular. It measures popularity, not strength. Each number links to the commander's EDHREC page, and a plain link means EDHREC gave no rank.", dir:1},
+  {key:"salt",  label:"Salt",      tip:"EDHREC's salt score: how much players say a card annoys them, from a yearly survey on a scale of 0 to 4. Higher is saltier. Each score links to the commander's EDHREC page.", dir:-1}
 ];
 function deckSortValue(r,col){
   if(col==="name")  return r.name.toLowerCase();
@@ -2241,34 +2625,90 @@ function deckSortValue(r,col){
     return r.ci.length+"-"+r.ci.split("").map(c=>"WUBRG".indexOf(c)).join("");
   }
   if(col==="mv")    return r.mv;
-  if(col==="rec")   return r.n?r.w*1000+r.n:null;
+  if(col==="rec")   return r.n?r.w*1000-(r.n-r.w):null;   /* more wins first, then fewer losses */
+  if(col==="wt") return r.wt;
+  if(col==="er") return edhRank(r.deck);
+  if(col==="salt") return edhSalt(r.deck);
   return r.rate;
 }
+function withCommas(n){ return String(n).replace(/\B(?=(\d{3})+(?!\d))/g,","); }
+/* One link per deck, to the commander's own EDHREC page, labelled with its
+   rank among commanders once EDHREC has answered. Until then, or if it never
+   does, the link goes to the card's EDHREC address as published by Scryfall. */
+function edhRank(deck){ const e=EDH_DATA[deck]; return e&&typeof e.rank==="number"?e.rank:null; }
+function edhSalt(deck){ const e=EDH_DATA[deck]; return e&&typeof e.salt==="number"?e.salt:null; }
+/* the salt score, linked to the same EDHREC page as the rank */
+function saltCell(r){
+  const v=edhSalt(r.deck), e=EDH_DATA[r.deck];
+  if(v===null||!e||!e.slug) return '<span class="down">\u2013</span>';
+  const names=cardNames(r.deck).length?cardNames(r.deck):seedNames(r.deck);
+  return '<a class="edh salt" href="https://edhrec.com/commanders/'+esc(e.slug)+'" target="_blank" rel="noopener" title="'+
+    esc(names.join(" + ")+" has a salt score of "+v.toFixed(2)+" out of 4 on EDHREC"+(e.saltAvg?", the average of its two cards":"")+
+        ". Higher means more players find it annoying to play against.")+'">'+v.toFixed(2)+'<i>\u2197</i></a>';
+}
+function edhCell(r){
+  const names=cardNames(r.deck).length?cardNames(r.deck):seedNames(r.deck);
+  if(!names.length) return '<span class="down">\u2013</span>';
+  const e=EDH_DATA[r.deck], rank=edhRank(r.deck);
+  const url=(e&&e.slug)?"https://edhrec.com/commanders/"+e.slug
+    :(r.eu[0]||("https://edhrec.com/route/?cc="+encodeURIComponent(names[0]).replace(/%20/g,"+")));
+  const tip=names.join(" + ")+" on EDHREC."+(rank!==null
+    ?" Ranked "+withCommas(rank)+" among commanders"+(e.decks?", with "+withCommas(e.decks)+" decks built around it":"")+"."
+    :" No commander rank available.");
+  return '<a class="edh" href="'+esc(url)+'" target="_blank" rel="noopener" title="'+esc(tip)+'">'+
+    (rank!==null?"#"+withCommas(rank):"EDHREC")+'<i>\u2197</i></a>';
+}
 function paintDecks(){
-  const dh=document.querySelector("#decks-head tr");
-  if(dh) dh.innerHTML=DECKCOLS.map(c=>{
+  /* pilot filter: everyone, or exactly one player */
+  const pilots=[]; Object.keys(DECKS).forEach(k=>{ if(pilots.indexOf(OWNERS[k])<0) pilots.push(OWNERS[k]); });
+  if(DECKPILOT!=="all"&&pilots.indexOf(DECKPILOT)<0) DECKPILOT="all";
+  const pt=document.getElementById("deck-pilots");
+  if(pt){
+    pt.innerHTML=["all"].concat(pilots).map(pl=>'<button class="tg" data-pilot="'+esc(pl)+'" aria-pressed="'+
+      (DECKPILOT===pl)+'">'+(pl==="all"?"All":esc(pl))+'</button>').join("");
+    pt.querySelectorAll("button").forEach(b=>{ b.onclick=()=>{ DECKPILOT=b.dataset.pilot; paintDecks(); }; });
+  }
+  const pool=DECKPILOT==="all"?DECKROWS:DECKROWS.filter(r=>r.owner===DECKPILOT);
+  const nd=document.getElementById("n-decks");
+  if(nd) nd.textContent=(DECKPILOT==="all"?"":DECKPILOT+": ")+pool.filter(r=>r.ever>0).length+" of "+pool.length+" played";
+  const headHTML=DECKCOLS.map(c=>{
     const on=DECKSORT.col===c.key;
     return '<th data-sort="'+c.key+'" aria-sort="'+(on?(DECKSORT.dir>0?"ascending":"descending"):"none")+
       '" title="'+esc(c.tip+" Click to sort.")+'"><span class="hint sortable'+(on?" on":"")+'">'+
       c.label+'<i class="arr">'+(on?(DECKSORT.dir>0?"\u25b2":"\u25bc"):"\u25c6")+'</i></span></th>';
   }).join("");
+  const dh=document.querySelector("#decks-head tr"); if(dh) dh.innerHTML=headHTML;
 
-  const rows=DECKROWS.slice().sort((a,b)=>{
+  /* Ties are settled by how the decks have done, not by name:
+       sorting by Rate  -> ties go to the better record
+       sorting by W-L   -> ties go to the better win rate
+       anything else    -> best win rate first, then the better record
+     Names only decide the order when the Commander column is the sort, or
+     when two decks are level on everything else. */
+  const byRate=(a,b)=>a.rate===b.rate?0:(a.rate===null?1:(b.rate===null?-1:b.rate-a.rate));
+  const byRecord=(a,b)=>(b.w-a.w)||((a.n-a.w)-(b.n-b.w));
+  const tie=(a,b)=>{
+    const flip=DECKSORT.dir<0?1:-1;            /* follow the direction of the column being sorted */
+    let t = DECKSORT.col==="rate" ? flip*byRecord(a,b)
+          : DECKSORT.col==="rec"  ? flip*byRate(a,b)
+          : DECKSORT.col==="name" ? 0
+          : (byRate(a,b)||byRecord(a,b));
+    if(t) return t;
+    if(!!a.ever!==!!b.ever) return a.ever?-1:1;   /* played elsewhere ranks above never played */
+    return a.name.localeCompare(b.name);
+  };
+  const rows=pool.slice().sort((a,b)=>{
     const x=deckSortValue(a,DECKSORT.col), y=deckSortValue(b,DECKSORT.col);
     /* decks with nothing to compare always sit at the bottom */
-    if(x===null&&y===null){
-      /* played elsewhere ranks above never played */
-      if(!!a.ever!==!!b.ever) return a.ever?-1:1;
-      return a.name.localeCompare(b.name);
-    }
+    if(x===null&&y===null) return tie(a,b);
     if(x===null) return 1;
     if(y===null) return -1;
     if(x<y) return -DECKSORT.dir;
     if(x>y) return DECKSORT.dir;
-    return a.name.localeCompare(b.name);
+    return tie(a,b);
   });
 
-  document.getElementById("decks").innerHTML=rows.map(r=>{
+  const rowHTML=rows.map(r=>{
     const pips=r.ci?["W","U","B","R","G"].filter(c=>r.ci.indexOf(c)>=0)
       .map(c=>'<i style="background:'+PIPHEX[c]+'"></i>').join(""):"";
     const cls=!r.ever?' class="unplayed" title="Never played."'
@@ -2281,8 +2721,13 @@ function paintDecks(){
       '<td class="down">'+(r.mv===null?"\u2013":r.mv)+'</td>'+
       '<td>'+r.w+'\u2013'+(r.n-r.w)+'</td>'+
       '<td'+(r.rate===null?' class="down"':' style="color:'+rateColor(r.rate)+'"')+'>'+
-      (r.rate===null?"\u2013":fmt(r.rate))+'</td></tr>';
-  }).join("");
+      (r.rate===null?"\u2013":fmt(r.rate))+'</td>'+
+      (r.wt===null?'<td class="down">\u2013</td>'
+        :'<td title="'+esc("Average of "+plural(r.wtn,"timed win")+(r.wtn<r.w?" ("+(r.w-r.wtn)+" more without a turn noted)":"")+".")+'">'+r.wt.toFixed(1)+'</td>')+
+      '<td class="edhcell">'+edhCell(r)+'</td>'+
+      '<td class="edhcell">'+saltCell(r)+'</td></tr>';
+  });
+  document.getElementById("decks").innerHTML=rowHTML.join("");
 
   document.querySelectorAll("#decks-head th[data-sort]").forEach(th2=>{
     th2.onclick=()=>{
@@ -2299,7 +2744,7 @@ function prettyDate(d){
 }
 function coverage(id,have,total){
   const el=document.getElementById(id); if(!el) return;
-  el.textContent=have+" of "+total+" games "+(id==="n-length"?"timed":"have kill notes");
+  el.textContent=have+" of "+nGames(total)+" "+(id==="n-length"?"timed":(total===1?"has":"have")+" kill notes");
   el.className="n"+(have<total?" warn":"");
 }
 function th(label,tip){
@@ -2317,8 +2762,9 @@ function load(txt,announce){
     status.textContent=errors.length+(errors.length===1?" line was skipped. ":" lines were skipped. ")+errors[0];
   } else if(announce){
     status.className="status good";
-    status.textContent="Updated \u2014 "+games.length+" games read.";
+    status.textContent="Updated \u2014 "+nGames(games.length)+" read.";
   } else { status.className="status"; status.textContent=""; }
+  games.map((g,i)=>({g:g,i:i})).sort((a,b)=>a.g.date<b.g.date?-1:a.g.date>b.g.date?1:a.i-b.i).forEach((x,k)=>{ x.g.no=k+1; });
   GAMES=games; SIZES=null; DATES=null; render();
 }
 (function(){
@@ -2379,6 +2825,9 @@ if(GOATCOUNTER_CODE&&/^https?:$/.test(location.protocol)&&
   document.body.appendChild(gc);
 }
 
+edhLoadCache();
+/* the Refresh button in the log panel also re-asks EDHREC for every commander */
+document.getElementById("refresh").addEventListener("click",()=>{ refreshEdhrec(true); });
 load(DEFAULT_LOG,false);
 
 let logError=false;
@@ -2406,14 +2855,14 @@ if(AUTO_LOOKUP){
   const gaps=missingCards();
   if(gaps.length){
     const sub=document.getElementById("people-sub");
-    const base="Written from the numbers on this page, and rewritten every time you add a game.";
+    const base="Written from the numbers on this page, and rewritten every time a game is added.";
     refreshCards(msg=>{
       if(sub) sub.textContent=base+" "+(/resolved|Couldn't/.test(msg)?"":msg);
       if(logError||parseError) return;
       status.className="status"; status.textContent=msg;
     },gaps).then(()=>{
       if(!Object.keys(CARD_DATA).length&&sub)
-        sub.textContent=base+" Color and mana detail needs a connection \u2014 press Refresh card data to try again.";
+        sub.textContent=base+" Color and mana detail needs a connection to Scryfall.";
       if(Object.keys(CARD_DATA).length&&!logError&&!parseError){
         /* name anything Scryfall didn't recognise, so a misspelling in DECKS
            is visible rather than quietly showing a dash in the deck table */
@@ -2428,6 +2877,10 @@ if(AUTO_LOOKUP){
           status.textContent="Card data loaded. Press Save updated copy to bake it in so this never has to run again.";
         }
       }
+      refreshEdhrec(false).then(res=>{
+        if(res&&res.blocked&&status.className==="status good")
+          status.textContent+=" EDHREC did not answer this browser, so commander ranks are blank.";
+      });
     });
   }
 }

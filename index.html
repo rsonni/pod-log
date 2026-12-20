@@ -464,7 +464,7 @@ a.card.loose{color:var(--dim);border-bottom-style:dotted}
   <div class="grid">
     <section class="panel" aria-labelledby="h-table">
       <div class="phead"><h2 id="h-table">The table</h2><span class="n" id="n-table"></span></div>
-      <p class="sub">How often each seat wins, by pod size. Seat 1 goes first. Yellow means a seat is within 10 points of what's expected for that pod size, green means more and red means less; the deeper the color, the bigger the gap.</p>
+      <p class="sub">How often each seat wins, by pod size. Seat 1 goes first. Green means a seat is winning close to what's expected for that pod size. Red means it is far off in either direction, down near no wins or well over double the expected rate, and yellow is in between.</p>
       <div id="seatgrid"></div>
       <p class="sub ringnote" id="seat-note"></p>
     </section>
@@ -987,7 +987,11 @@ const fmt=v=>(Math.round(v*10)/10).toFixed(1)+"%";
 /* Win rate for each seat in turn order, one row per pod size in view.
    Seats are only compared with games where they existed: seat 5 is judged on
    five-player games alone. Gold means more than an even share at that size. */
-const SEAT_NEAR_PTS=10;  /* within 10 percentage points of expected counts as about expected */
+/* Seat colors go by distance from expected. Below expected, the far end is no
+   wins at all. Above expected there is more room, so the far end is three
+   times expected: a seat at 33% where 20% is expected is off, but not extreme. */
+const SEAT_NEAR=0.25;  /* within a quarter of the way to either end: green */
+const SEAT_FAR=0.6;    /* more than 60% of the way: red. Between the two: yellow */
 function drawSeatGrid(gs){
   const sizes=[...new Set(gs.map(g=>g.size))].sort((a,b)=>a-b);
   if(!sizes.length) return "";
@@ -1007,17 +1011,17 @@ function drawSeatGrid(gs){
       if(k>n){ h+='<td class="none"></td>'; continue; }
       const c=t[n+"-"+k]||{n:0,w:0}, rate=c.n?100*c.w/c.n:0;
       /* how far from expected, from -1 (no wins) through 0 (exactly expected)
-         to +1 (twice expected or better); the tint deepens with the gap */
-      const gap=c.n?Math.max(-1,Math.min(1,(rate-even)/even)):0, mag=Math.abs(gap);
-      /* Three colors, never blended into each other (no orange): yellow within
-         10 points of expected, red below that, green above. Red and green
-         deepen until they reach no wins, or twice expected. */
-      const pts=Math.abs(rate-even);
-      const band=!c.n||pts<=SEAT_NEAR_PTS?"mid":(rate<even?"lo":"hi");
-      const depth=band==="mid"?70:Math.round(45+55*Math.min(1,(pts-SEAT_NEAR_PTS)/Math.max(1,even-SEAT_NEAR_PTS)));
+         to +1 (three times expected or better); the tint deepens with the gap */
+      const gap=c.n?Math.max(-1,Math.min(1,rate<even?(rate-even)/even:(rate-even)/(2*even))):0, mag=Math.abs(gap);
+      /* Three colors, never blended into each other (no orange), by distance
+         from expected in either direction: green close to expected, red at
+         the extremes (no wins, or about twice expected and up), yellow in
+         between. Red deepens as the gap grows. */
+      const band=!c.n||mag<=SEAT_NEAR?"hi":mag<=SEAT_FAR?"mid":"lo";
+      const depth=band==="lo"?Math.round(55+45*(mag-SEAT_FAR)/(1-SEAT_FAR)):70;
       const hue='color-mix(in srgb,var(--tint-'+band+') '+depth+'%,var(--felt-2))';
       const tint=' style="background:color-mix(in srgb,'+hue+' var(--tint-amt),var(--felt-2));border-color:color-mix(in srgb,var(--tint-'+band+') '+Math.round(depth*0.8)+'%,var(--rule))"';
-      h+='<td class="'+(band==="hi"?"up":band==="lo"?"down":"near")+'" data-gap="'+gap.toFixed(3)+'" data-depth="'+depth+'"'+tint+' title="'+esc("Seat "+k+" in "+n+"-player games: won "+c.w+" of "+c.n+
+      h+='<td class="'+(band==="hi"?"near":band==="lo"?"far":"off")+'" data-gap="'+gap.toFixed(3)+'" data-depth="'+depth+'"'+tint+' title="'+esc("Seat "+k+" in "+n+"-player games: won "+c.w+" of "+c.n+
         " ("+Math.round(rate)+"%). "+Math.round(even)+"% would be expected.")+'">'+
         '<b>'+Math.round(rate)+'%</b><span>'+c.w+'<i class="of"> of </i><i class="sl">/</i>'+c.n+'</span></td>';
     }

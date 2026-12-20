@@ -431,7 +431,7 @@ a.card.loose{color:var(--dim);border-bottom-style:dotted}
     <button class="tg" data-theme="slate" aria-pressed="true">Dark</button><button class="tg" data-theme="paper" aria-pressed="false">Light</button>
   </div>
 </div>
-<h1>Rhystic Study Support Group</h1>
+<h1>Do You Pay The One?</h1>
 <p class="lede">Every game we've logged, split by pod size and date.</p>
 
 <div class="filters">
@@ -757,7 +757,7 @@ let LOG_MODIFIED=null, parseError=false;
 const BUILD_DATE = "2026-12-20";
 /* Bumped every time the file changes, and shown beside "Last updated", so a
    glance at the live page tells whether a new upload has gone through. */
-const VERSION = "1.1";
+const VERSION = "1.3";
 let DECKROWS=[], DECKSORT={col:"rate",dir:-1}, DECKPILOT="all";
 /* fewer games than this and a record is too thin to rank against the others */
 const PROVISIONAL=5;
@@ -1552,7 +1552,7 @@ function summarize(name,p,sup,dst){
        "this is real" to "this is nothing" */
     if(notable)
       line+=ahead
-        ? " That is too far ahead to put down to luck: a record this good "+chance+"."
+        ? " That is more than luck usually explains: a gap this size "+chance+"."
         : " The cards have not been kind: a run this cold "+chance+".";
     else if(gap<0.5)
       line+=" So he is winning almost exactly his share.";

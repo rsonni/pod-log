@@ -164,16 +164,13 @@ h2{font-family:var(--serif);font-size:19px;font-weight:600;margin:0;letter-spaci
 .seatgrid td{text-align:center;padding:8px 2px;border:1px solid var(--rule);border-radius:5px;background:var(--felt-2)}
 .seatgrid td b{display:block;font-family:var(--mono);font-size:14px;font-weight:500;color:var(--ivory)}
 .seatgrid td span{display:block;font-size:11px;color:var(--dim);margin-top:2px;white-space:nowrap;overflow:hidden}
-.seatgrid td span i.sl{display:none}
-.seatgrid.many td span i.of{display:none}
-.seatgrid.many td span i.sl{display:inline}
 .seatgrid td.none{border:0;background:transparent}
 /* no per-cell underlines: the separator rows draw the lines instead */
 .seatgrid th{border-bottom:0}
 .seatgrid tr.sep td{padding:0;height:0;border:0;border-top:1px solid var(--rule)}
 /* the page's tables drop the last row's bottom rule; these are boxes, so keep it */
 .seatgrid tbody tr:last-child td:not(.none){border-bottom:1px solid var(--rule)}
-/* phones: seat numbers only, "11/24" instead of "11 of 24", tighter cells.
+/* phones: seat numbers only, tighter cells.
    These come after the rules above so they win. */
 @media (max-width:620px){
   .seatgrid col.lab{width:60px}
@@ -182,8 +179,6 @@ h2{font-family:var(--serif);font-size:19px;font-weight:600;margin:0;letter-spaci
   .seatgrid td{padding:7px 0}
   .seatgrid td b{font-size:13px}
   .seatgrid td span{font-size:10.5px;letter-spacing:-.02em}
-  .seatgrid td span i.of{display:none}
-  .seatgrid td span i.sl{display:inline}
   .seatgrid tbody th b{font-size:12.5px}
   .seatgrid tbody th span{font-size:10.5px}
 }
@@ -1023,7 +1018,7 @@ function drawSeatGrid(gs){
       const tint=' style="background:color-mix(in srgb,'+hue+' var(--tint-amt),var(--felt-2));border-color:color-mix(in srgb,var(--tint-'+band+') '+Math.round(depth*0.8)+'%,var(--rule))"';
       h+='<td class="'+(band==="hi"?"near":band==="lo"?"far":"off")+'" data-gap="'+gap.toFixed(3)+'" data-depth="'+depth+'"'+tint+' title="'+esc("Seat "+k+" in "+n+"-player games: won "+c.w+" of "+c.n+
         " ("+Math.round(rate)+"%). "+Math.round(even)+"% would be expected.")+'">'+
-        '<b>'+Math.round(rate)+'%</b><span>'+c.w+'<i class="of"> of </i><i class="sl">/</i>'+c.n+'</span></td>';
+        '<b>'+Math.round(rate)+'%</b><span>'+c.w+'</span></td>';
     }
     h+='</tr>';
   });
@@ -1600,10 +1595,31 @@ function summarize(name,p,sup,dst){
   }
   if(sup.widest) bits.push("the most different commanders ("+Object.keys(p.decks).length+")");
   if(bits.length) C.push("So far he has played "+list(bits)+".");
-  const ranked=Object.keys(p.ci||{}).sort((a,b)=>p.ci[b]-p.ci[a]);
-  const lead=ranked.filter(c=>p.ci[c]===p.ci[ranked[0]]);
-  if(ranked.length&&p.known>=5&&lead.length<=2&&p.ci[ranked[0]]/p.known>=0.6)
-    C.push(cap(list(lead.map(c=>WUBRG[c])))+(lead.length>1?" are each":" is")+" in "+p.ci[ranked[0]]+" of the "+p.known+" commanders he has played.");
+  /* Colors: his whole roster first (every commander he owns, played or not),
+     then what he has actually brought to the table in this selection, counted
+     by games. Each half needs a clear leader, or two tied at most. */
+  const tally=(pairs)=>{ const t={}; let n=0;
+    pairs.forEach(x=>{ const c=cardOf(x[0]); if(!c) return; n+=x[1];
+      (c.ci||"").split("").forEach(k=>{ t[k]=(t[k]||0)+x[1]; }); });
+    const r=Object.keys(t).sort((a,b)=>t[b]-t[a]||"WUBRG".indexOf(a)-"WUBRG".indexOf(b));
+    const top=r.filter(k=>t[k]===t[r[0]]);
+    return {n:n, top:top.length&&top.length<=2?top:[], k:r.length?t[r[0]]:0}; };
+  const own=tally(Object.keys(DECKS).filter(k=>DECKS[k][0]===name).map(k=>[k,1]));
+  const brought=tally(Object.keys(p.decks).map(k=>[k,p.decks[k].n]));
+  const names2=a=>list(a.map(c=>WUBRG[c]));
+  if(own.n>=2&&own.top.length){
+    const two=own.top.length>1;
+    let t=own.k===own.n
+      ? cap(names2(own.top))+(two?" are both":" is")+" in "+(own.n===2?"both":"all "+own.n)+" of his commanders."
+      : cap(names2(own.top))+(two?" are the most common colors":" is the most common color")+" among his "+own.n+" commanders, in "+own.k+(two?" each.":" of them.");
+    if(brought.n>=3&&brought.top.length&&own.k<own.n){
+      const same=brought.top.join("")===own.top.join("");
+      const share=" in "+brought.k+" of his "+nGames(brought.n);
+      t+=same ? (two?" Those are also the colors":" It is also the color")+" he has brought to the table the most,"+share+"."
+              : " At the table he has brought "+names2(brought.top)+" the most,"+share+(brought.top.length>1?" each.":".");
+    }
+    C.push(t);
+  }
   if(sup.edhLow)
     C.push("His commanders are the most popular picks at the table, averaging #"+withCommas(p.edhAvg)+" on EDHREC.");
   else if(sup.edhHigh)

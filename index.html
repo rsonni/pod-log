@@ -755,6 +755,9 @@ let LOG_MODIFIED=null, parseError=false;
 /* The day this file was last changed. Bump it when you edit the page
    itself; the log has its own dates in the sessions dropdown. */
 const BUILD_DATE = "2026-12-20";
+/* Bumped every time the file changes, and shown beside "Last updated", so a
+   glance at the live page tells whether a new upload has gone through. */
+const VERSION = "1.1";
 let DECKROWS=[], DECKSORT={col:"rate",dir:-1}, DECKPILOT="all";
 /* fewer games than this and a record is too thin to rank against the others */
 const PROVISIONAL=5;
@@ -1596,7 +1599,7 @@ function summarize(name,p,sup,dst){
   if(sup.widest) bits.push("the most different commanders ("+Object.keys(p.decks).length+")");
   if(bits.length) C.push("So far he has played "+list(bits)+".");
   /* Colors: his whole roster first (every commander he owns, played or not),
-     then what he has actually brought to the table in this selection, counted
+     then what he has actually played in this selection, counted
      by games. Each half needs a clear leader, or two tied at most. */
   const tally=(pairs)=>{ const t={}; let n=0;
     pairs.forEach(x=>{ const c=cardOf(x[0]); if(!c) return; n+=x[1];
@@ -1615,8 +1618,8 @@ function summarize(name,p,sup,dst){
     if(brought.n>=3&&brought.top.length&&own.k<own.n){
       const same=brought.top.join("")===own.top.join("");
       const share=" in "+brought.k+" of his "+nGames(brought.n);
-      t+=same ? (two?" Those are also the colors":" It is also the color")+" he has brought to the table the most,"+share+"."
-              : " At the table he has brought "+names2(brought.top)+" the most,"+share+(brought.top.length>1?" each.":".");
+      t+=same ? (two?" Those are also the colors":" It is also the color")+" he has played the most,"+share+(two?" each.":".")
+              : " He has played "+names2(brought.top)+" the most,"+share+(brought.top.length>1?" each.":".");
     }
     C.push(t);
   }
@@ -1706,7 +1709,7 @@ function drawPeople(gs){
   document.getElementById("n-people").textContent=shown+(shown===1?" pilot":" pilots")+
     (ABSENT.length?", "+ABSENT.length+" yet to appear":"");
   if(!names.length){ box.innerHTML='<p class="empty"><b>No players yet.</b>They appear once a game is logged.</p>'; return; }
-  /* EDHREC: the average rank of the commanders each player has brought. */
+  /* EDHREC: the average rank of the commanders each player has played. */
   names.forEach(n=>{ const r=Object.keys(P[n].decks).map(edhRank).filter(v=>v!==null).sort((a,b)=>a-b);
     P[n].edhN=r.length;
     const sl=Object.keys(P[n].decks).map(edhSalt).filter(v=>v!==null);
@@ -1780,20 +1783,24 @@ function drawPeople(gs){
     if(best) chips.push('<span class="chip" title="'+esc("His highest win rate in this selection. A tie goes to the deck that wins on the earliest turn on average.")+
       '">Best <b>'+esc(deckName(best[0]))+'</b> '+best[1].w+'\u2013'+(best[1].n-best[1].w)+'</span>');
     const mostTied=most?Object.keys(p.decks).filter(k=>p.decks[k].n===most[1].n):[];
-    if(most&&most[1].n>=2&&mostTied.length>2) chips.push('<span class="chip" title="'+esc("No single commander has been brought more than the rest in this selection.")+
+    if(most&&most[1].n>=2&&mostTied.length>2) chips.push('<span class="chip" title="'+esc("No single commander has been played more than the rest in this selection.")+
       '">Most played <b>'+mostTied.length+' tied</b> '+most[1].n+'\u00d7</span>');
-    else if(most&&most[1].n>=2&&mostTied.length===2) chips.push('<span class="chip" title="'+esc("The two commanders he has brought most often in this selection")+
+    else if(most&&most[1].n>=2&&mostTied.length===2) chips.push('<span class="chip" title="'+esc("The two commanders he has played most often in this selection")+
       '">Most played <b>'+esc(deckName(mostTied[0]))+'</b> and <b>'+esc(deckName(mostTied[1]))+'</b> '+most[1].n+'\u00d7 each</span>');
-    else if(most&&most[1].n>=2) chips.push('<span class="chip" title="'+esc("The deck he has brought most often in this selection")+
+    else if(most&&most[1].n>=2) chips.push('<span class="chip" title="'+esc("The commander he has played most often in this selection")+
       '">Most played <b>'+esc(deckName(most[0]))+'</b> '+most[1].n+'\u00d7</span>');
     const PIP={W:"#efe3c0",U:"#4a8dc4",B:"#5c5560",R:"#d0503c",G:"#4e9a51"};
     const NAME={W:"white",U:"blue",B:"black",R:"red",G:"green"};
-    const order=["W","U","B","R","G"].filter(c=>p.ci&&p.ci[c]);
+    /* same count as the sentence above: every commander in his roster, played or not */
+    const rosterCi={}; let rosterN=0;
+    Object.keys(DECKS).forEach(k=>{ if(DECKS[k][0]!==n) return; const c=cardOf(k); if(!c) return; rosterN++;
+      (c.ci||"").split("").forEach(x=>{ rosterCi[x]=(rosterCi[x]||0)+1; }); });
+    const order=["W","U","B","R","G"].filter(c=>rosterCi[c]);
     if(order.length) chips.push('<span class="chip" title="'+
-      esc("How many of his "+plural(p.known,"deck")+" include each color. A three-color commander counts once in each.")+
+      esc("How many of his "+plural(rosterN,"commander")+", played or not, include each color. A three-color commander counts once in each.")+
       '">Colors <span class="pips">'+
-      order.map(c=>'<span class="pipn" title="'+esc(NAME[c]+" in "+p.ci[c]+" of "+plural(p.known,"deck"))+'">'+
-        '<i style="background:'+PIP[c]+'"></i>'+p.ci[c]+'</span>').join("")+'</span></span>');
+      order.map(c=>'<span class="pipn" title="'+esc(NAME[c]+" in "+rosterCi[c]+" of "+plural(rosterN,"commander"))+'">'+
+        '<i style="background:'+PIP[c]+'"></i>'+rosterCi[c]+'</span>').join("")+'</span></span>');
     if(p.avgCmc!==null) chips.push('<span class="chip" title="'+
       esc("Average mana value of the commanders he has played \u2014 the cost of the card in the command zone, not the deck")+
       '">Avg cmdr mana <b>'+p.avgCmc.toFixed(1)+'</b></span>');
@@ -2452,7 +2459,7 @@ function render(){
       up.textContent="Last updated "+longDate(LOG_MODIFIED);
       up.title="When "+LOG_URL+" was last changed on the server";
     } else {
-      up.textContent="Last updated "+longDate(BUILD_DATE);
+      up.textContent="Last updated "+longDate(BUILD_DATE)+" \u00b7 v"+VERSION;
       up.title="When this page was last edited. Session dates are in the dropdown above.";
     }
   }

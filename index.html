@@ -165,6 +165,8 @@ h2{font-family:var(--serif);font-size:19px;font-weight:600;margin:0;letter-spaci
 .seatgrid td b{display:block;font-family:var(--mono);font-size:14px;font-weight:500;color:var(--ivory)}
 .seatgrid td span{display:block;font-size:11px;color:var(--dim);margin-top:2px;white-space:nowrap;overflow:hidden}
 .seatgrid td span i.sl{display:none}
+.seatgrid.many td span i.of{display:none}
+.seatgrid.many td span i.sl{display:inline}
 .seatgrid td.none{border:0;background:transparent}
 /* no per-cell underlines: the separator rows draw the lines instead */
 .seatgrid th{border-bottom:0}
@@ -373,6 +375,7 @@ a.edh{display:inline-block;font-family:var(--mono);font-size:11.5px;color:var(--
 a.edh i{font-style:normal;margin-left:4px;color:var(--muted)}
 a.edh:hover,a.edh:focus-visible{color:var(--ivory);border-color:var(--gold)}
 tr.unplayed td{opacity:.62}
+.gift{display:inline-block;margin-left:6px;padding:1px 7px;border:1px solid var(--rule);border-radius:999px;font-family:var(--sans);font-size:11px;line-height:1.5;color:var(--dim);white-space:nowrap;vertical-align:middle}
 tr.offview td:nth-child(5),tr.offview td:nth-child(6){color:var(--muted)}
 tr.unplayed td:first-child{opacity:1}
 .matrix thead th{font-size:10.5px;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);
@@ -468,7 +471,7 @@ a.card.loose{color:var(--dim);border-bottom-style:dotted}
 
     <section class="panel" aria-labelledby="h-standings">
       <div class="phead"><h2 id="h-standings">Standings</h2><span class="n" id="n-standings"></span></div>
-      <p class="sub">Sorted by win rate. Wins and Games are counts for the current selection. Expected is how many wins each player would have if every seat had an equal chance: a third of a win for each three-player game, a quarter for each four-player game, a fifth for each five-player game. Gap is how far ahead of or behind that he is. Avg seat is his average place in turn order, and Roll win % is how often he went first.</p>
+      <p class="sub">Sorted by win rate. Wins and Games are counts for the current selection. Expected is how many wins each player would have if every seat had an equal chance: a third of a win for each three-player game, a quarter for each four-player game, and so on up to a sixth for each six-player game. Gap is how far ahead of or behind that he is. Avg seat is his average place in turn order, and Roll win % is how often he went first.</p>
       <div class="scroll"><table class="lean">
         <thead id="standings-head"><tr></tr></thead>
         <tbody id="standings"></tbody>
@@ -544,7 +547,7 @@ a.card.loose{color:var(--dim);border-bottom-style:dotted}
   <div class="duo solo">
     <section class="panel" aria-labelledby="h-decks">
       <div class="phead"><h2 id="h-decks">Deck records</h2><span class="n" id="n-decks"></span></div>
-      <p class="sub">Every commander in the roster, whether it has been played or not. The pilot buttons narrow the list to one player, and a column heading sorts by that column — click again to reverse. EDHREC shows where each commander ranks among all commanders by decks built (1 is the most popular), and Salt is EDHREC's salt score, a yearly player survey of how annoying a card is to face, from 0 to 4. Both link to the commander's page there. Decks that have never been played are dimmed and count towards nothing else on this page. Records and rates follow the pod size and session filters, so a deck that has only been played in other pod sizes shows 0–0 here without being dimmed.</p>
+      <p class="sub">Every commander in the roster, whether it has been played or not. The pilot buttons narrow the list to one player, and a column heading sorts by that column — click again to reverse. EDHREC shows where each commander ranks among all commanders by decks built (1 is the most popular), and Salt is EDHREC's salt score, a yearly player survey of how annoying a card is to face, from 0 to 4. Both link to the commander's page there. A commander given to its pilot by another player is marked as a gift. Decks that have never been played are dimmed and count towards nothing else on this page. Records and rates follow the pod size and session filters, so a deck that has only been played in other pod sizes shows 0–0 here without being dimmed.</p>
       <div class="ctl" style="margin:14px 0 12px">
         <span class="flabel">Pilot</span>
         <span class="toggle" role="group" aria-label="Whose decks to show" id="deck-pilots"></span>
@@ -587,7 +590,7 @@ a.card.loose{color:var(--dim);border-bottom-style:dotted}
 
 </div>
 
-<p class="credit">Commander names link to <a href="https://scryfall.com" target="_blank" rel="noopener">Scryfall</a>, which also supplies the card images on hover. A dotted underline with a dot beside it means the shorthand matched more than one card and the link falls back to a search &mdash; pin the exact name in <code>CARD_OVERRIDES</code> to fix it. Card images and Magic: The Gathering are property of Wizards of the Coast; this page is unofficial and unaffiliated.</p>
+<p class="credit">Commander names link to <a href="https://scryfall.com" target="_blank" rel="noopener">Scryfall</a>, which also supplies the card images on hover. A dotted underline with a dot beside it means the shorthand matched more than one card, so the link goes to a search instead. Card images and Magic: The Gathering are property of Wizards of the Coast; this page is unofficial and unaffiliated.</p>
 </div>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.js"></script>
 <script>
@@ -595,7 +598,8 @@ a.card.loose{color:var(--dim);border-bottom-style:dotted}
    shorthand : [ pilot, commander as printed ]
    The shorthand is whatever you type in the log. The second field is the
    card name, checked against Scryfall so a near-miss still links right.
-   Partners go in one string joined by " & ". */
+   Partners go in one string joined by " & ". An optional third field
+   names the player who gave the deck as a gift. */
 const DECKS = {
   "amalia":       ["Ryan","Amalia Benavides Aguirre"],
   "dragonhawk":   ["Ryan","Dragonhawk, Fate's Tempest"],
@@ -611,6 +615,7 @@ const DECKS = {
   "agatha":       ["Ryan","Agatha of the Vile Cauldron"],
   "grist":        ["Ryan","Grist, the Hunger Tide"],
   "zurzoth":      ["Ryan","Zurzoth, Chaos Rider"],
+  "taii wakeen":  ["Ryan","Taii Wakeen, Perfect Shot","Stephen"],
 
   "kenrith":      ["Ricardo","Kenrith, the Returned King"],
   "pantlaza":     ["Ricardo","Pantlaza, Sun-Favored"],
@@ -625,6 +630,7 @@ const DECKS = {
   "felothar":     ["Ricardo","Felothar the Steadfast"],
   "shay cormac":  ["Ricardo","Shay Cormac"],
   "thalia and gitrog": ["Ricardo","Thalia and The Gitrog Monster"],
+  "breena":       ["Ricardo","Breena, the Demagogue","Ryan"],
 
   "camellia":     ["Rudy","Camellia, the Seedmiser"],
   "giada":        ["Rudy","Giada, Font of Hope"],
@@ -646,6 +652,7 @@ const DECKS = {
   "sephiroth":    ["Rudy","Sephiroth, Fabled SOLDIER"],
   "terra":        ["Rudy","Terra, Herald of Hope"],
   "lightning":    ["Rudy","Lightning, Army of One"],
+  "marchesa":     ["Rudy","Marchesa, the Black Rose","John"],
 
   "sonic":        ["Stephen","Sonic the Hedgehog"],
   "toph":         ["Stephen","Toph, the First Metalbender"],
@@ -656,8 +663,8 @@ const DECKS = {
   "falco":        ["Stephen","Falco Spara, Pactweaver"],
   "muckslinger gang":["Stephen","The Muckslinger Gang"],
   "aminatou":     ["Stephen","Aminatou, the Fateshifter"],
-  "vial smasher and sakashima":["Stephen","Vial Smasher the Fierce & Sakashima of a Thousand Faces"]
-,
+  "vial smasher and sakashima":["Stephen","Vial Smasher the Fierce & Sakashima of a Thousand Faces"],
+  "glarb":        ["Stephen","Glarb, Calamity's Augur","Rudy"],
 
   "gargos":       ["John","Gargos, Vicious Watcher"],
   "feldon":       ["John","Feldon of the Third Path"],
@@ -665,8 +672,12 @@ const DECKS = {
   "sephara":      ["John","Sephara, Sky's Blade"],
   "betor":        ["John","Betor, Ancestor's Voice"],
   "yuma":         ["John","Yuma, Proud Protector"],
+  "satya":        ["John","Satya, Aetherflux Genius"],
+  "anikthea":     ["John","Anikthea, Hand of Erebos"],
+  "voja":         ["John","Voja, Jaws of the Conclave","Ricardo"],
 
-  "bello":        ["Tim","Bello, Bard of the Brambles"]
+  "bello":        ["Tim","Bello, Bard of the Brambles"],
+  "bristly bill": ["Tim","Bristly Bill, Spine Sower","Ryan"]
 };
 /* alternate spellings that appear in the log */
 const ALIASES = {
@@ -677,7 +688,8 @@ const ALIASES = {
   "ferrous":"rokiric",
   "thalia gitrog":"thalia and gitrog",
   "shay":"shay cormac",
-  "sepiroth":"sephiroth"
+  "sepiroth":"sephiroth",
+  "marchesa black rose":"marchesa"
 };
 const OWNERS={}, SEEDS={};
 Object.keys(DECKS).forEach(k=>{ OWNERS[k]=DECKS[k][0]; SEEDS[k]=DECKS[k][1]; });
@@ -726,7 +738,12 @@ const DEFAULT_LOG = `2026-06-11 | amalia(1) vs kenrith(2) vs camellia(3) | amali
 2026-11-14 | katilda(1) vs fantastic four(2) vs sonic(3) vs jin sakai(4) | katilda | combat damage | Ryan kills stephen turn 11, Ryan kills all turn 12 combat damage
 2026-11-14 | mindskinner(1) vs agatha(2) vs zimone(3) vs dihada(4) | agatha | burn | Stephen kills Ricardo turn 8, Ryan kills everyone turn 8 burn
 2026-11-14 | zimone(1) vs muckslinger gang(2) vs purphoros(3) vs grist(4) | muckslinger gang | burn | Stephen kills all players turn 9 burn
-2026-11-14 | sephiroth(1) vs rielle(2) vs thalia and gitrog(3) vs zurzoth(4) | rielle | burn | Stephen kills Ryan and ricardo turn 8, Stephen kills rudy turn 9`;
+2026-11-14 | sephiroth(1) vs rielle(2) vs thalia and gitrog(3) vs zurzoth(4) | rielle | burn | Stephen kills Ryan and ricardo turn 8, Stephen kills rudy turn 9
+2026-12-19 | glarb(1) vs taii wakeen(2) vs bristly bill(3) vs voja(4) vs breena(5) vs marchesa(6) | taii wakeen | burn | Ryan kills ricardo turn 8 with Stephen's effect, Rudy kills tim stephen and John turn 8, Ryan kills rudy turn 9 burn
+2026-12-19 | marchesa(1) vs glarb(2) vs taii wakeen(3) vs voja(4) vs breena(5) | marchesa | drain | Rudy kills john turn 9, Rudy kills Ryan turn 10, Rudy kills ricardo stephen turn 11 drain
+2026-12-19 | zurzoth(1) vs voja(2) vs breena(3) vs doctor doom(4) vs glarb(5) | breena | combat damage | Ryan kills rudy turn 7, Stephen kills Ryan turn 7, Ricardo kills stephen turn 8, Ricardo kills John turn 8 combat damage akromas will
+2026-12-19 | kambal(1) vs muckslinger gang(2) vs amalia(3) vs anikthea(4) vs thalia and gitrog(5) | amalia | drain | Ryan kills stephen turn 5, Ryan kills all turn 7 drain
+2026-12-19 | rocco(1) vs rielle(2) vs grist(3) vs satya(4) vs thalia and gitrog(5) | thalia and gitrog | combat damage | John kills stephen turn 7, Rudy kills Ryan turn 8, Rudy kills John turn 9, Ricardo kills rudy turn 9 combat damage`;
 
 let PALETTE=[], SEAT_TINTS=[], GOLD, DIMC, RULE, SUNK, PANEL, INK, LAST_GS=null;
 const cssv=n=>getComputedStyle(document.documentElement).getPropertyValue(n).trim();
@@ -742,7 +759,7 @@ let GAMES=[], SIZES=null, DATES=null, FORMMODE="wins", KILLMODE="stalled", chart
 let LOG_MODIFIED=null, parseError=false;
 /* The day this file was last changed. Bump it when you edit the page
    itself; the log has its own dates in the sessions dropdown. */
-const BUILD_DATE = "2026-11-15";
+const BUILD_DATE = "2026-12-20";
 let DECKROWS=[], DECKSORT={col:"rate",dir:-1}, DECKPILOT="all";
 /* fewer games than this and a record is too thin to rank against the others */
 const PROVISIONAL=5;
@@ -978,7 +995,7 @@ function drawSeatGrid(gs){
   gs.forEach(g=>{ games[g.size]=(games[g.size]||0)+1;
     g.seats.forEach(s2=>{ const k=g.size+"-"+s2.seat; t[k]=t[k]||{n:0,w:0}; t[k].n++; if(s2.deck===g.winner) t[k].w++; }); });
   /* explicit column widths: a label column, then equal seat columns */
-  let h='<div class="scroll gridwrap"><table class="seatgrid"><colgroup><col class="lab">'+'<col>'.repeat(cols)+'</colgroup><thead><tr><th></th>';
+  let h='<div class="scroll gridwrap"><table class="seatgrid'+(cols>=6?' many':'')+'"><colgroup><col class="lab">'+'<col>'.repeat(cols)+'</colgroup><thead><tr><th></th>';
   for(let k=1;k<=cols;k++) h+='<th><i class="w">Seat </i>'+k+'</th>';
   h+='</tr></thead><tbody>';
   /* one full-width rule under the headings and between pod sizes */
@@ -1017,9 +1034,7 @@ function drawSeatGrid(gs){
    generated block over this one to make it permanent. */
 /* Pod members with nothing logged yet. They get a card of their own so the
    roster stays honest about who is meant to be here. */
-const ABSENT = [
-  {name:"John", line:"Awaiting more data."}
-];
+const ABSENT = [];
 
 const CARD_DATA = {
   // "amalia": {name:"Amalia Benavides Aguirre", ci:"WB", mv:3, tag:"gaining life", img:"https://..."},
@@ -2098,7 +2113,7 @@ function drawDeaths(gs,pcol){
     : "This only covers games where the notes say who went out and when. "+
     "Died first counts a player only when he went out before anyone else; if several players went out on the same turn nobody is counted, which leaves "+
     nGames(foTotal)+". First blood is the first knockout of a game when it was not part of a game-winning finish, which happened in "+
-    nGames(st.fbGames)+". Games and Avg death turn use all "+st.n+" games with notes.";
+    nGames(st.fbGames)+". Games and Avg death turn use "+(st.n===1?"the one game":"all "+st.n+" games")+" with notes.";
   if(!st.n||!names.length){
     box.innerHTML='<p class="empty"><b>No kill notes in view yet.</b>'+
       'This fills in once games are logged with kill notes.</p>';
@@ -2107,7 +2122,7 @@ function drawDeaths(gs,pcol){
   const shareOf=p=>st.P[p].share.length?st.P[p].share.reduce((a,b)=>a+b,0)/st.P[p].share.length:-1;
   names.sort((a,b)=>shareOf(b)-shareOf(a));
   let h='<div class="scroll"><table class="lean"><thead><tr>'+
-    th("Player","Deck owner, from the deck list at the top of the file.")+
+    th("Player","The player at the table.")+
     th("Games","Games in this selection that have kill notes and that they played in.")+
     th("Died first","How many times he was the first one out, counting only games where one player went out before the rest. If several went out on the same turn, nobody is counted.")+
     th("Avg death turn","Mean turn they were knocked out, counting only the games they actually died in.")+
@@ -2159,7 +2174,7 @@ function drawDeaths(gs,pcol){
       const o=g.deaths.slice().sort((a,b)=>a.turn-b.turn); return o.filter(x=>x.turn===o[0].turn).length===1; });
     const evenFo=loneGames.length?100*loneGames.reduce((a,g)=>a+1/g.size,0)/loneGames.length:0;
     const rate=foRate(foPool[0]);
-    lines.push("<b>"+foPool[0]+"</b> has been the first one out more often than anyone: "+st.P[foPool[0]].first+" of the "+st.P[foPool[0]].foGames+
+    lines.push("<b>"+foPool[0]+"</b> has been the first one out in a bigger share of his games than anyone: "+st.P[foPool[0]].first+" of the "+st.P[foPool[0]].foGames+
       " games where one player went out before the rest ("+Math.round(rate)+"%). An even share would be about "+Math.round(evenFo)+"%."+
       (rate>=evenFo*1.75&&st.P[foPool[0]].foGames>=6?" That is often enough to suggest the table goes after him first.":""));
   }
@@ -2181,7 +2196,8 @@ function drawDeaths(gs,pcol){
       ", more than any other pairing.");
   if(st.n>=4){
     const r=Math.round(pct(st.soloWipe,st.n));
-    lines.push("In "+st.soloWipe+" of the "+nGames(st.n)+" with notes, nobody was knocked out until the very end: "+
+    lines.push(!st.soloWipe ? "None of the "+nGames(st.n)+" with notes ended with the winner knocking everyone out right at the end, so it is not always one big final turn."
+      : "In "+st.soloWipe+" of the "+nGames(st.n)+" with notes, nobody was knocked out until the very end: "+
       "everyone was still in, and then the game was over within a turn or two."+
       (r>=40?" Games here tend to stay even until someone can finish everyone off."
             :" So it is not always one big final turn."));
@@ -2300,7 +2316,10 @@ function drawKills(gs,pcol){
     if(outLead) lines.push("<b>"+outLead+"</b> has made the most: "+out[outLead]+" of "+tot+".");
     if(inLead) lines.push("<b>"+inLead+"</b> has been on the wrong end of it the most, "+times(inn[inLead])+".");
   } else if(wipeMode){
-    if(outLead) lines.push("<b>"+outLead+"</b> has wiped the table more than anyone, with "+out[outLead]+" of the "+tot+" kills made this way.");
+    /* one wipe is several kills, so the leader is judged on games, not kills */
+    const wg={}; names.forEach(k=>{ wg[k]=(st.P[k]||{}).wipeGames||0; });
+    const wipeLead=lead(wg), wgTot=names.reduce((a,k)=>a+wg[k],0);
+    if(wipeLead) lines.push("<b>"+wipeLead+"</b> has wiped the table more than anyone, in "+wg[wipeLead]+" of the "+wgTot+" games that ended this way.");
     lines.push("A wipe takes out everyone at once, so these numbers go up several at a time.");
     if(inLead)
       lines.push("<b>"+inLead+"</b> has been caught in a wipe the most, "+times(inn[inLead])+
@@ -2344,10 +2363,9 @@ function render(){
   const allSizes=Object.keys(sizes).map(Number).sort((a,b)=>a-b);
   const allDates=Object.keys(dates).sort();
 
-  /* defaults: four-player only, every session */
-  /* default view: the four- and five-player pods, whichever exist */
+  /* default view: the four-, five- and six-player pods, whichever exist */
   if(SIZES===null){
-    SIZES=[4,5].filter(v=>allSizes.indexOf(v)>=0);
+    SIZES=[4,5,6].filter(v=>allSizes.indexOf(v)>=0);
     if(!SIZES.length) SIZES=allSizes.slice(0,1);
   }
   if(DATES===null) DATES=allDates.slice();
@@ -2473,12 +2491,12 @@ function render(){
   setN("n-standings",pl.length+" pilots");
   const sh=document.querySelector("#standings-head tr");
   if(sh) sh.innerHTML=
-    th("Player","Deck owner, from the deck list at the top of the file.")+
+    th("Player","The player at the table.")+
     th("Wins","Games he won in the current selection.")+
     th("Games","Games he played in the current selection.")+
     th("Rate","Share of his games that he won. The table is sorted by this.")+
     th("Avg seat","Average spot in turn order he rolled into. Lower means winning more rolls.")+
-    th("Roll win %","How often he rolled into seat one. A fair shuffle gives 33% in a three-player pod, 25% in a four and 20% in a five.")+
+    th("Roll win %","How often he rolled into seat one. A fair shuffle gives 33% in a three-player pod, 25% in a four, 20% in a five and 17% in a six.")+
     th("Expected","How many wins he would have if every seat had an equal chance in every game he played.")+
     th("Gap","Wins minus expected wins. A difference of about one win either way is normal.");
   document.getElementById("standings").innerHTML=pl.map(([name,d])=>{
@@ -2765,7 +2783,7 @@ function paintDecks(){
              :!r.n?' class="offview" title="'+esc("No games in the current selection. Played "+
                  times(r.ever)+" overall \u2014 widen the pod size or session filters to see them.")+'"'
              :'';
-    return '<tr'+cls+'><td>'+cardCell(r.deck)+'</td>'+
+    return '<tr'+cls+'><td>'+cardCell(r.deck)+(DECKS[r.deck]&&DECKS[r.deck][2]?' <span class="gift">Gift from '+esc(DECKS[r.deck][2])+'</span>':'')+'</td>'+
       '<td style="font-family:var(--sans);font-size:13px;color:var(--dim)">'+(r.owner||"\u2014")+'</td>'+
       '<td>'+(pips?'<span class="pips">'+pips+'</span>':'<span class="down">\u2013</span>')+'</td>'+
       '<td class="down">'+(r.mv===null?"\u2013":r.mv)+'</td>'+

@@ -1429,7 +1429,7 @@ function profiles(gs){
     g.seats.forEach(s=>{
       const o=OWNERS[s.deck]||"Unassigned";
       const p=P[o]=P[o]||{w:0,n:0,exp:0,noWin:1,decks:{},routes:{},seq:[],
-        seats:{},seatSum:0,surv:0,survN:0,first:0,final2:0,mkills:0,mkGames:0,probs:[],winTurns:[]};
+        seats:{},seatSum:0,firstWins:0,surv:0,survN:0,first:0,final2:0,mkills:0,mkGames:0,probs:[],winTurns:[]};
       p.n++; p.exp+=1/g.size; p.noWin*=(1-1/g.size); p.probs.push(1/g.size);
       if(g.turns&&s.deck===g.winner) p.winTurns.push(g.turns);
       p.seats[s.seat]=(p.seats[s.seat]||0)+1;
@@ -1437,6 +1437,7 @@ function profiles(gs){
       const d=p.decks[s.deck]=p.decks[s.deck]||{w:0,n:0,par:0}; d.n++; d.par+=1/g.size;
       const won=s.deck===g.winner;
       if(won){ p.w++; d.w++; if(g.turns) (d.wt=d.wt||[]).push(g.turns); const r=route(g.how); p.routes[r]=(p.routes[r]||0)+1; }
+      if(won&&s.seat===1) p.firstWins++;
       p.seq.push(won?1:0);
       if(g.deaths&&g.deaths.length){
         const order=g.deaths.slice().sort((a,b)=>a.turn-b.turn);
@@ -1568,33 +1569,37 @@ function summarize(name,p,sup,dst){
   /* 2. the dice */
   const rolls=p.seats[1]||0, rollExp=p.probs.reduce((a,b)=>a+b,0);
   if(p.n>=10&&Math.abs(rolls-rollExp)>=2){
+    /* Only what happened is stated. Whether going first helps is left to the
+       seat grid, which at this table does not show seat one doing well. */
+    const s1=sup.seat1||{w:0,n:0,exp:0};
+    const tail=s1.n>=10&&s1.w<=s1.exp-1.5 ? ", though going first has not paid off at this table so far: seat one has won "+s1.w+" of "+nGames(s1.n)+"."
+              :s1.n>=10&&s1.w>=s1.exp+1.5 ? ", and going first has been worth having at this table: seat one has won "+s1.w+" of "+nGames(s1.n)+"."
+              :".";
     C.push(rolls>rollExp
       ? (sup.bestDice
-          ? "He has the best dice in the pod \u2014 "+rolls+" roll wins in "+p.n+" against about "+rollExp.toFixed(0)+
-            " expected \u2014 "+(W<p.exp?"so the results aren't coming from turn order.":"and has turned them into wins.")
-          : "He has gone first "+times(rolls)+" in "+p.n+" games, where about "+rollExp.toFixed(0)+
-            " would be normal, "+(W<p.exp?"so his results are not down to turn order.":"and he has made it count."))
-      : (W>=p.exp
-          ? "He has done it without much help from the dice, going first only "+times(rolls)+" in "+p.n+" games."
-          : "The dice have not helped either: he has gone first only "+times(rolls)+" in "+p.n+" games, where about "+rollExp.toFixed(0)+" would be normal."));
+          ? "He has the best dice in the pod \u2014 "+rolls+" roll wins in "+p.n+" against about "+rollExp.toFixed(0)+" expected"+(tail==="."?".":" \u2014 "+tail.slice(2))
+          : "He has gone first "+times(rolls)+" in "+p.n+" games, where about "+rollExp.toFixed(0)+" would be normal"+tail)
+      : "He has gone first only "+times(rolls)+" in "+p.n+" games, where about "+rollExp.toFixed(0)+" would be normal.");
   }
 
   /* 3. what he brings */
+  /* These describe only the commanders he has actually played in this
+     selection, so they wait for five of them and say so. */
   const bits=[];
-  if(p.avgCmc!==null&&p.known>=3){
+  if(p.avgCmc!==null&&p.known>=5){
     if(sup.cheapest) bits.push("the cheapest commanders at the table ("+p.avgCmc.toFixed(1)+" mana on average)");
     else if(sup.heaviest) bits.push("the most expensive commanders at the table ("+p.avgCmc.toFixed(1)+" mana on average)");
   }
-  if(p.avgColors!==null&&p.known>=3){
-    if(sup.tightestId) bits.push("the fewest colors ("+p.avgColors.toFixed(1)+" per deck)");
-    else if(sup.widestId) bits.push("the most colors ("+p.avgColors.toFixed(1)+" per deck)");
+  if(p.avgColors!==null&&p.known>=5){
+    if(sup.tightestId) bits.push("the fewest colors ("+p.avgColors.toFixed(1)+" per commander)");
+    else if(sup.widestId) bits.push("the most colors ("+p.avgColors.toFixed(1)+" per commander)");
   }
-  if(sup.widest) bits.push("the most different decks ("+Object.keys(p.decks).length+")");
+  if(sup.widest) bits.push("the most different commanders ("+Object.keys(p.decks).length+")");
+  if(bits.length) C.push("So far he has played "+list(bits)+".");
   const ranked=Object.keys(p.ci||{}).sort((a,b)=>p.ci[b]-p.ci[a]);
   const lead=ranked.filter(c=>p.ci[c]===p.ci[ranked[0]]);
-  if(ranked.length&&p.known>=3&&p.ci[ranked[0]]/p.known>=0.55)
-    bits.push(list(lead.map(c=>WUBRG[c]))+" most often ("+p.ci[ranked[0]]+" of his "+p.known+" decks)");
-  if(bits.length) C.push("He plays "+list(bits)+".");
+  if(ranked.length&&p.known>=5&&lead.length<=2&&p.ci[ranked[0]]/p.known>=0.6)
+    C.push(cap(list(lead.map(c=>WUBRG[c])))+(lead.length>1?" are each":" is")+" in "+p.ci[ranked[0]]+" of the "+p.known+" commanders he has played.");
   if(sup.edhLow)
     C.push("His commanders are the most popular picks at the table, averaging #"+withCommas(p.edhAvg)+" on EDHREC.");
   else if(sup.edhHigh)
@@ -1605,7 +1610,7 @@ function summarize(name,p,sup,dst){
   if(W>=2&&rt.length){
     const top=rt[0], n=p.routes[top];
     const wt=p.winTurns.length?p.winTurns.reduce((a,b)=>a+b,0)/p.winTurns.length:null;
-    const when=wt?" He wins on turn "+wt.toFixed(1)+" on average.":"";
+    const when=wt?" He wins on turn "+wt.toFixed(1)+" on average"+(sup.fastest?", the earliest at the table":sup.slowest?", the latest at the table":"")+".":"";
     if(n<2&&rt.length>1){
       /* one win each way names no favorite, so say that instead of picking one */
       /* a category like "combat and direct damage" has its own "and", so separate the items clearly */
@@ -1613,10 +1618,22 @@ function summarize(name,p,sup,dst){
       C.push("His "+numWord(W).toLowerCase()+" wins each came a different way: "+
         (ways.length>2?ways.slice(0,-1).join("; ")+"; and "+ways[ways.length-1]:ways.join(" and "))+"."+when);
     } else {
-      C.push((n/W>=0.6? n+" of his "+W+" wins came from "+top.toLowerCase()+"."
+      const tiedTop=rt.length>1&&p.routes[rt[1]]===n;
+      C.push((n===W? (W===2?"Both of his wins":"All "+W+" of his wins")+" came from "+top.toLowerCase()+"."
+               : n/W>=0.6? n+" of his "+W+" wins came from "+top.toLowerCase()+"."
+               : tiedTop ? "He has won "+rt.length+" different ways, with no single favorite."
                : "He has won "+rt.length+" different ways, most often with "+top.toLowerCase()+".")+when);
-      if(top==="Combo"&&n>=2&&sup.onlyCombo)
-        C.push("He is the only one to win with a combo, and he has done it "+times(n)+".");
+    }
+    const cw=p.routes["Combo"]||0;
+    if(cw&&sup.onlyCombo)
+      C.push(cw>=2?"He is the only player to win with a combo, and he has done it "+times(cw)+"."
+                  :"The only combo win in these games is his.");
+    /* where the wins come from */
+    const winners=Object.keys(p.decks).filter(k=>p.decks[k].w>0).sort((a,b)=>p.decks[b].w-p.decks[a].w);
+    if(W>=3&&winners.length){
+      const tw=p.decks[winners[0]].w, clear=winners.length<2||p.decks[winners[1]].w<tw;
+      if(tw>=3&&tw/W>=0.5&&clear) C.push(tw+" of his "+W+" wins came with "+deckName(winners[0])+".");
+      else if(winners.length>=3) C.push("His "+W+" wins have come from "+winners.length+" different commanders.");
     }
   }
 
@@ -1643,16 +1660,11 @@ function summarize(name,p,sup,dst){
   }
 
   /* 6. how he goes out */
-  if(s.foGames>=3&&s.first>0&&pct(s.first,s.foGames)>=45)
-    C.push("He has been the first one out in "+Math.round(pct(s.first,s.foGames))+
-      "% of the games where one player went out before the rest"+
+  if(s.foGames>=5&&s.first>=3&&pct(s.first,s.foGames)>=45)
+    C.push("He has been the first one out in "+s.first+" of the "+s.foGames+
+      " games where one player went out before the rest"+
       (sup.takenBy?", and "+sup.takenBy+" has knocked him out early "+times(sup.takenByN):"")+".");
-  else if(s.foGames>=3&&s.first===0&&(s.turns||[]).length){
-    const avg=s.turns.reduce((a,b)=>a+b,0)/s.turns.length;
-    if(sup.earliestDeath)
-      C.push("When he does go out it is earlier than anyone else, on turn "+avg.toFixed(1)+" on average.");
-  }
-  return C.slice(0,7).join(" ");
+  return C.slice(0,9).join(" ");
 }
 
 function plural(n,word){ return n+" "+word+(n===1?"":"s"); }
@@ -1692,11 +1704,24 @@ function drawPeople(gs){
   const byDecks=names.slice().sort((a,b)=>Object.keys(P[b].decks).length-Object.keys(P[a].decks).length);
   const widest=(byDecks.length>1&&Object.keys(P[byDecks[0]].decks).length>Object.keys(P[byDecks[1]].decks).length)
     ?byDecks[0]:null;
-  const withMv=names.filter(n=>P[n].avgCmc!==null&&P[n].known>=3)
+  /* mana and color comparisons need five played commanders each and a clear
+     gap to the next player, so a tie or a hair's difference says nothing */
+  const withMv=names.filter(n=>P[n].avgCmc!==null&&P[n].known>=5)
     .sort((a,b)=>P[b].avgCmc-P[a].avgCmc);
-  const heaviest=withMv.length>1?withMv[0]:null, cheapest=withMv.length>1?withMv[withMv.length-1]:null;
-  const withCi=names.filter(n=>P[n].avgColors!==null&&P[n].known>=3).sort((a,b)=>P[b].avgColors-P[a].avgColors);
-  const widestId=withCi.length>1?withCi[0]:null, tightestId=withCi.length>1?withCi[withCi.length-1]:null;
+  const mvGap=(a,b)=>Math.abs(P[a].avgCmc-P[b].avgCmc)>=0.3;
+  const heaviest=withMv.length>1&&mvGap(withMv[0],withMv[1])?withMv[0]:null,
+        cheapest=withMv.length>1&&mvGap(withMv[withMv.length-1],withMv[withMv.length-2])?withMv[withMv.length-1]:null;
+  const withCi=names.filter(n=>P[n].avgColors!==null&&P[n].known>=5).sort((a,b)=>P[b].avgColors-P[a].avgColors);
+  const ciGap=(a,b)=>Math.abs(P[a].avgColors-P[b].avgColors)>=0.3;
+  const widestId=withCi.length>1&&ciGap(withCi[0],withCi[1])?withCi[0]:null,
+        tightestId=withCi.length>1&&ciGap(withCi[withCi.length-1],withCi[withCi.length-2])?withCi[withCi.length-1]:null;
+  /* win speed: three timed wins each, and a full turn clear of the next player */
+  const wtAvg=n=>P[n].winTurns.reduce((a,b)=>a+b,0)/P[n].winTurns.length;
+  const wtPool=names.filter(n=>P[n].winTurns.length>=3).sort((a,b)=>wtAvg(a)-wtAvg(b));
+  const fastestName=wtPool.length>1&&wtAvg(wtPool[1])-wtAvg(wtPool[0])>=1?wtPool[0]:null;
+  const slowestName=wtPool.length>1&&wtAvg(wtPool[wtPool.length-1])-wtAvg(wtPool[wtPool.length-2])>=1?wtPool[wtPool.length-1]:null;
+  const seat1={w:0,n:gs.length,exp:0};
+  gs.forEach(g=>{ seat1.exp+=1/g.size; if(g.seats.some(x=>x.seat===1&&x.deck===g.winner)) seat1.w++; });
   const dst=deathStats(gs);
   const midOf=n=>Object.keys((dst.P[n]||{}).targeted||{}).reduce((a,v)=>a+dst.P[n].targeted[v],0);
   const midTotal=names.reduce((a,n)=>a+midOf(n),0);
@@ -1709,7 +1734,7 @@ function drawPeople(gs){
   const earliest=names.slice().sort((a,b)=>deathAvg(a)-deathAvg(b))[0];
   const pcol={}; names.forEach((n,i)=>pcol[n]=PALETTE[i%PALETTE.length]);
   box.innerHTML=names.map((n,i)=>{
-    const p=P[n], sup={edhLow:n===edhLowName, edhHigh:n===edhHighName, bestDice:n===bestDiceName, widest:n===widest&&Object.keys(p.decks).length>=5,
+    const p=P[n], sup={seat1:seat1, fastest:n===fastestName, slowest:n===slowestName, edhLow:n===edhLowName, edhHigh:n===edhHighName, bestDice:n===bestDiceName, widest:n===widest&&Object.keys(p.decks).length>=5,
       heaviest:n===heaviest&&p.avgCmc>=4, cheapest:n===cheapest&&p.avgCmc<=3.6,
       widestId:n===widestId&&p.avgColors>=2.2, tightestId:n===tightestId&&p.avgColors<=2,
       onlyCombo:comboOwners.length===1&&comboOwners[0]===n,
@@ -1722,7 +1747,6 @@ function drawPeople(gs){
         const t=(dst.P[n]||{}).targeted||{};
         const k=Object.keys(t).sort((a,b)=>t[b]-t[a]);
         return k.length?t[k[0]]:0; })(),
-      earliestDeath:n===earliest,
       takenBy:(function(){
         const t=(dst.P[n]||{}).takenBy||{};
         const k=Object.keys(t).sort((a,b)=>t[b]-t[a]);
@@ -1735,7 +1759,12 @@ function drawPeople(gs){
     const chips=[];
     if(best) chips.push('<span class="chip" title="'+esc("His highest win rate in this selection. A tie goes to the deck that wins on the earliest turn on average.")+
       '">Best <b>'+esc(deckName(best[0]))+'</b> '+best[1].w+'\u2013'+(best[1].n-best[1].w)+'</span>');
-    if(most) chips.push('<span class="chip" title="'+esc("The deck he has brought most often in this selection")+
+    const mostTied=most?Object.keys(p.decks).filter(k=>p.decks[k].n===most[1].n):[];
+    if(most&&most[1].n>=2&&mostTied.length>2) chips.push('<span class="chip" title="'+esc("No single commander has been brought more than the rest in this selection.")+
+      '">Most played <b>'+mostTied.length+' tied</b> '+most[1].n+'\u00d7</span>');
+    else if(most&&most[1].n>=2&&mostTied.length===2) chips.push('<span class="chip" title="'+esc("The two commanders he has brought most often in this selection")+
+      '">Most played <b>'+esc(deckName(mostTied[0]))+'</b> and <b>'+esc(deckName(mostTied[1]))+'</b> '+most[1].n+'\u00d7 each</span>');
+    else if(most&&most[1].n>=2) chips.push('<span class="chip" title="'+esc("The deck he has brought most often in this selection")+
       '">Most played <b>'+esc(deckName(most[0]))+'</b> '+most[1].n+'\u00d7</span>');
     const PIP={W:"#efe3c0",U:"#4a8dc4",B:"#5c5560",R:"#d0503c",G:"#4e9a51"};
     const NAME={W:"white",U:"blue",B:"black",R:"red",G:"green"};
@@ -1935,28 +1964,32 @@ function drawWins(gs){
   if(showPop) lines.push("EDHREC rank is about how many people build a commander, so the last chart compares popular picks with unusual ones, not strong with weak.");
   if(order.length){
     const best=order[0], worst=order[order.length-1];
-    if(col[best].n>=5&&pct(col[best].w,col[best].n)>=par*1.4)
+    if(col[best].n>=8&&pct(col[best].w,col[best].n)>=par*1.4)
       lines.push("<b>"+WUBRG_NAME[best]+"</b> decks are doing best, winning "+pct(col[best].w,col[best].n).toFixed(0)+
         "% of "+col[best].n+" seats.");
-    if(col[worst].n>=5&&pct(col[worst].w,col[worst].n)<=par*0.6)
+    if(col[worst].n>=8&&pct(col[worst].w,col[worst].n)<=par*0.6)
       lines.push("<b>"+WUBRG_NAME[worst]+"</b> decks are having the hardest time, winning "+
         pct(col[worst].w,col[worst].n).toFixed(0)+"% of "+col[worst].n+" seats.");
   }
-  if(mk.length>1){
-    const sorted=mk.slice().sort((a,b)=>pct(mv[b].w,mv[b].n)-pct(mv[a].w,mv[a].n));
-    lines.push("By cost, <b>"+sorted[0]+"-mana</b> commanders do best at "+pct(mv[sorted[0]].w,mv[sorted[0]].n).toFixed(0)+
-      "%, and "+sorted[sorted.length-1]+"-mana commanders are lowest at "+
-      pct(mv[sorted[sorted.length-1]].w,mv[sorted[sorted.length-1]].n).toFixed(0)+"%.");
+  /* a group needs eight seats before it is compared in words; the bars still show the smaller ones */
+  const mkBig=mk.filter(k=>mv[k].n>=8);
+  if(mkBig.length>1){
+    const sorted=mkBig.slice().sort((a,b)=>pct(mv[b].w,mv[b].n)-pct(mv[a].w,mv[a].n));
+    const a=sorted[0], z=sorted[sorted.length-1];
+    if(pct(mv[a].w,mv[a].n)>pct(mv[z].w,mv[z].n))
+      lines.push("By cost, <b>"+a+"-mana</b> commanders do best at "+pct(mv[a].w,mv[a].n).toFixed(0)+
+        "% of "+mv[a].n+" seats, and "+z+"-mana commanders are lowest at "+
+        pct(mv[z].w,mv[z].n).toFixed(0)+"% of "+mv[z].n+".");
   }
-  if(ck.length>1){
-    const cs=ck.slice().sort((a,b)=>pct(cc[b].w,cc[b].n)-pct(cc[a].w,cc[a].n));
+  const ckBig=ck.filter(k=>cc[k].n>=8);
+  if(ckBig.length>1){
+    const cs=ckBig.slice().sort((a,b)=>pct(cc[b].w,cc[b].n)-pct(cc[a].w,cc[a].n));
     const hi=cs[0], lo=cs[cs.length-1];
-    lines.push("<b>"+hi+"-color</b> commanders win "+pct(cc[hi].w,cc[hi].n).toFixed(0)+"% of the time ("+cc[hi].n+
-      " seats) and "+lo.toLowerCase()+"-color commanders "+pct(cc[lo].w,cc[lo].n).toFixed(0)+"%, "+
-      (pct(cc[hi].w,cc[hi].n)>=pct(cc[lo].w,cc[lo].n)*2
-        ? "which is a big enough difference to keep an eye on."
-        : "which is not a big enough difference to mean much yet."));
+    if(pct(cc[hi].w,cc[hi].n)>pct(cc[lo].w,cc[lo].n))
+      lines.push("<b>"+hi+"-color</b> commanders win "+pct(cc[hi].w,cc[hi].n).toFixed(0)+"% of the time ("+cc[hi].n+
+        " seats) and "+lo.toLowerCase()+"-color commanders "+pct(cc[lo].w,cc[lo].n).toFixed(0)+"% ("+cc[lo].n+" seats).");
   }
+  lines.push("These numbers follow who plays what as much as the cards themselves: a color or cost that one player favors rises and falls with his results.");
   lines.push("A commander with several colors counts in each of them, so a black, red and green commander shows up in all three rows.");
   h+='<p class="note">'+lines.join(" ")+'</p>';
   box.innerHTML=h;
@@ -1991,8 +2024,8 @@ function drawLength(gs){
       '<span class="tick">'+t+'</span></div>';
   }).join("")+'</div>';
   h+='<p class="note">Games ending on each turn. '+
-    (hi-lo>=6?"The spread is wide \u2014 this pod has both quick kills and long grinds.":
-              "Tightly clustered, so games tend to end at a predictable point.")+'</p></div>';
+    (ts.length<5?"":hi-lo>=6?"The spread is wide: timed games here have ended anywhere from turn "+lo+" to turn "+hi+"."
+              :"Tightly clustered: every timed game here ended between turn "+lo+" and turn "+hi+".")+'</p></div>';
   h+='<div><ul class="strip"><p class="striphead">At a glance</p>'+
     [["Average turn",avg.toFixed(1)],["Median",String(med)],["Shortest",String(lo)],["Longest",String(hi)]]
       .map(r=>'<li><span class="lab" style="width:auto;flex:1">'+r[0]+'</span><span class="val" style="width:auto">'+r[1]+'</span></li>').join("")+
@@ -2112,7 +2145,7 @@ function drawDeaths(gs,pcol){
     ? "This only covers games where the notes say who went out and when. None of the games in this selection have that."
     : "This only covers games where the notes say who went out and when. "+
     "Died first counts a player only when he went out before anyone else; if several players went out on the same turn nobody is counted, which leaves "+
-    nGames(foTotal)+". First blood is the first knockout of a game when it was not part of a game-winning finish, which happened in "+
+    (foTotal?nGames(foTotal):"none here")+". First blood is the first knockout of a game when it was not part of a game-winning finish, which happened in "+
     nGames(st.fbGames)+". Games and Avg death turn use "+(st.n===1?"the one game":"all "+st.n+" games")+" with notes.";
   if(!st.n||!names.length){
     box.innerHTML='<p class="empty"><b>No kill notes in view yet.</b>'+
@@ -2155,11 +2188,11 @@ function drawDeaths(gs,pcol){
     const conv=pct(st.fbWins,st.fbGames), par=st.fbExp/st.fbGames*100;
     h+='<div class="fb"><p class="striphead">First blood \u2192 the win</p>'+
       '<p class="sub" style="margin:0 0 14px">Someone drew first blood in '+st.fbGames+' of '+nGames(st.n)+' ('+Math.round(pct(st.fbGames,st.n))+
-      '%): the first knockout of the game, when it was not part of a game-winning finish. The player who drew it went on to win '+conv.toFixed(0)+'% of the time. '+
-      (conv>=par*1.6?'So far, drawing first blood has been a good sign.'
-       :conv<=par*0.6?'So far, drawing first blood has not helped; it tends to make that player the next target.'
-       :'So far that is about what chance alone would give.')+
-      (st.fbGames<10?' That is only '+nGames(st.fbGames)+', so do not read too much into it.':'')+'</p>'+
+      '%): the first knockout of the game, when it was not part of a game-winning finish. '+(st.fbGames<3?'':'The player who drew it went on to win '+st.fbWins+' of those '+nGames(st.fbGames)+' ('+conv.toFixed(0)+'%), where an even chance would give about '+par.toFixed(0)+'%.')+
+      (st.fbGames<10?' That is too few games to read anything into.'
+       :(conv>=par*1.6?' That is well ahead of an even chance so far'
+         :conv<=par*0.6?' That is behind an even chance so far'
+         :' That is close to an even chance')+(st.fbGames<20?', though '+st.fbGames+' games is not many.':'.'))+'</p>'+
       '</div>';
   }
 
@@ -2199,7 +2232,9 @@ function drawDeaths(gs,pcol){
     lines.push(!st.soloWipe ? "None of the "+nGames(st.n)+" with notes ended with the winner knocking everyone out right at the end, so it is not always one big final turn."
       : "In "+st.soloWipe+" of the "+nGames(st.n)+" with notes, nobody was knocked out until the very end: "+
       "everyone was still in, and then the game was over within a turn or two."+
-      (r>=40?" Games here tend to stay even until someone can finish everyone off."
+      (r>=60?" So most games here are settled in one closing stretch, not by knocking players out one at a time."
+       :r>=40?" So about half the games here are settled in one closing stretch, not by knocking players out one at a time."
+       :r>=25?" So one closing stretch is common here, but it is not the rule."
             :" So it is not always one big final turn."));
   }
   if(st.wipeGames)
@@ -2310,7 +2345,7 @@ function drawKills(gs,pcol){
     if(outLead) lines.push("<b>"+outLead+"</b> has the most kills overall: "+out[outLead]+" of "+tot+".");
     if(inLead) lines.push("<b>"+inLead+"</b> has been knocked out the most, "+times(inn[inLead])+".");
     if(pairLead) lines.push(pairLine(times(pairs[pairLead]),false));
-    lines.push("Most of these are game-winning kills, so this view mostly shows who wins. The other tabs break it down.");
+    lines.push(((ended+wiped)*2>tot?"Most of these are game-winning kills, so this view mostly shows who wins. ":"")+"The other tabs break it down.");
   } else if(lateMode){
     lines.push("These are kills made in the last turn or two by someone who did not end up winning.");
     if(outLead) lines.push("<b>"+outLead+"</b> has made the most: "+out[outLead]+" of "+tot+".");
@@ -2321,9 +2356,7 @@ function drawKills(gs,pcol){
     const wipeLead=lead(wg), wgTot=names.reduce((a,k)=>a+wg[k],0);
     if(wipeLead) lines.push("<b>"+wipeLead+"</b> has wiped the table more than anyone, in "+wg[wipeLead]+" of the "+wgTot+" games that ended this way.");
     lines.push("A wipe takes out everyone at once, so these numbers go up several at a time.");
-    if(inLead)
-      lines.push("<b>"+inLead+"</b> has been caught in a wipe the most, "+times(inn[inLead])+
-        ", though that mostly means he was still in the game at the end, not that anyone was going after him.");
+    lines.push("Everyone else at the table is caught in a wipe, so the columns here mostly show who was playing.");
   } else if(finish){
     if(outLead) lines.push("<b>"+outLead+"</b> has knocked out the most players while closing out a win: "+out[outLead]+" of "+tot+".");
     lines.push("These kills come with winning, so this shows who finishes games more than who goes after whom.");

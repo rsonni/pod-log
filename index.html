@@ -370,6 +370,8 @@ a.edh{display:inline-block;font-family:var(--mono);font-size:11.5px;color:var(--
 a.edh i{font-style:normal;margin-left:4px;color:var(--muted)}
 a.edh:hover,a.edh:focus-visible{color:var(--ivory);border-color:var(--gold)}
 tr.unplayed td{opacity:.62}
+.gcard.gvoid{border-style:dashed}
+.gcard .gwin.gnc{color:var(--dim)}
 .gift{display:inline-block;margin-left:6px;padding:1px 7px;border:1px solid var(--rule);border-radius:999px;font-family:var(--sans);font-size:11px;line-height:1.5;color:var(--dim);white-space:nowrap;vertical-align:middle}
 tr.offview td:nth-child(5),tr.offview td:nth-child(6){color:var(--muted)}
 tr.unplayed td:first-child{opacity:1}
@@ -571,7 +573,7 @@ a.card.loose{color:var(--dim);border-bottom-style:dotted}
   <div class="phead"><h2 id="h-log">The log</h2><span class="n">one game per line</span></div>
   <p class="sub" style="max-width:66ch">Only you see this — the panel stays hidden unless the page is opened with <code>?edit</code> on the end of the address.
   This page loads its fonts from Google Fonts and its charting library from cdnjs on every visit, and counts the visit unless the address carries ?me or ?edit. Beyond that it fetches commander detail from Scryfall, only for commanders it has no data for yet, and each commander's rank from EDHREC, which the browser then keeps for a week. Refresh card data does that lookup on demand; Save updated copy then writes a fresh file with the results and the current log baked in, after which neither lookup runs again.</p>
-  <p class="sub" style="max-width:66ch">Format is <code>date | deck(seat) vs deck(seat) … | winner | how it ended | what happened</code>. The last field is optional and unlocks the turn counts and kill stats — write it plainly, like <code>Ryan kills Rudy turn 7</code>, <code>Ricardo kills table turn 12</code>, <code>Ryan concedes turn 12</code> or <code>entire table died turn 8</code>. A bracketed label on the fourth field, like <code>(combat damage)</code>, sets how the win is categorized. Add a line, press update, and every number on this page moves. Pods of any size work; a fifth name makes it a five-player table on its own.</p>
+  <p class="sub" style="max-width:66ch">Format is <code>date | deck(seat) vs deck(seat) … | winner | how it ended | what happened</code>. The last field is optional and unlocks the turn counts and kill stats — write it plainly, like <code>Ryan kills Rudy turn 7</code>, <code>Ricardo kills table turn 12</code>, <code>Ryan concedes turn 12</code> or <code>entire table died turn 8</code>. Add <code>(EXCLUDE)</code> anywhere on a line for a game that was played but should not count: it stays in the session details and on the timeline, and is left out of every number. A reason can follow a colon, as in <code>(EXCLUDE: an early concession mistake)</code>, and is shown as “not counted … due to an early concession mistake”. A bracketed label on the fourth field, like <code>(combat damage)</code>, sets how the win is categorized. Add a line, press update, and every number on this page moves. Pods of any size work; a fifth name makes it a five-player table on its own.</p>
   <label class="sr-only" for="log">Game log</label>
   <textarea id="log" spellcheck="false"></textarea>
   <div class="actions">
@@ -737,7 +739,7 @@ const DEFAULT_LOG = `2026-06-11 | amalia(1) vs kenrith(2) vs camellia(3) | amali
 2026-12-19 | glarb(1) vs taii wakeen(2) vs bristly bill(3) vs voja(4) vs breena(5) vs marchesa(6) | taii wakeen | burn | Ryan kills ricardo turn 8 with Stephen's effect, Rudy kills tim stephen and John turn 8, Ryan kills rudy turn 9 burn
 2026-12-19 | marchesa(1) vs glarb(2) vs taii wakeen(3) vs voja(4) vs breena(5) | marchesa | drain | Rudy kills john turn 9, Rudy kills Ryan turn 10, Rudy kills ricardo stephen turn 11 drain
 2026-12-19 | zurzoth(1) vs voja(2) vs breena(3) vs doctor doom(4) vs glarb(5) | breena | combat damage | Ryan kills rudy turn 7, Stephen kills Ryan turn 7, Ricardo kills stephen turn 8, Ricardo kills John turn 8 combat damage akromas will
-2026-12-19 | kambal(1) vs muckslinger gang(2) vs amalia(3) vs anikthea(4) vs thalia and gitrog(5) | amalia | drain | Ryan kills stephen turn 5, Ryan kills all turn 7 drain
+2026-12-19 | kambal(1) vs muckslinger gang(2) vs amalia(3) vs anikthea(4) vs thalia and gitrog(5) (EXCLUDE: an early concession mistake) | amalia | drain | Ryan kills stephen turn 5, Ryan attempts to kill all turn 7 drain but due to a misunderstanding someone concedes early. this game does not count towards any results
 2026-12-19 | rocco(1) vs rielle(2) vs grist(3) vs satya(4) vs thalia and gitrog(5) | thalia and gitrog | combat damage | John kills stephen turn 7, Rudy kills Ryan turn 8, Rudy kills John turn 9, Ricardo kills rudy turn 9 combat damage`;
 
 let PALETTE=[], SEAT_TINTS=[], GOLD, DIMC, RULE, SUNK, PANEL, INK, LAST_GS=null;
@@ -750,14 +752,15 @@ function syncTheme(){
 }
 syncTheme();
 
+/* GAMES holds the games that count. A line marked (EXCLUDE) is read and kept
+   in VOID instead: it is shown in the night's details and on the timeline, and
+   is left out of every number on the page. ALLG is both, in the order played. */
+let VOID=[], ALLG=[];
 let GAMES=[], SIZES=null, DATES=null, FORMMODE="wins", KILLMODE="stalled", charts={};
 let LOG_MODIFIED=null, parseError=false;
-/* The day this file was last changed. Bump it when you edit the page
-   itself; the log has its own dates in the sessions dropdown. */
-const BUILD_DATE = "2026-12-20";
-/* Bumped every time the file changes, and shown beside "Last updated", so a
-   glance at the live page tells whether a new upload has gone through. */
-const VERSION = "1.3";
+/* Bumped every time the file changes and shown under the summary numbers, so
+   a glance at the live page tells whether a new upload has gone through. */
+const VERSION = "1.5";
 let DECKROWS=[], DECKSORT={col:"rate",dir:-1}, DECKPILOT="all";
 /* fewer games than this and a record is too thin to rank against the others */
 const PROVISIONAL=5;
@@ -810,6 +813,15 @@ function parseNotes(txt,players){
 function parseLog(txt){
   const games=[], errors=[];
   txt.split("\n").map(s=>s.trim()).filter(Boolean).forEach((line,i)=>{
+    /* (EXCLUDE) anywhere on the line marks a game that was played but does not count */
+    /* (EXCLUDE: reason) adds a few words that finish the sentence "not counted ... due to" */
+    const EXC=/\(\s*excluded?\s*(?::\s*([^)]*?))?\s*\)/ig;
+    const hit=line.match(EXC), excluded=!!hit;
+    let why="";
+    if(excluded){
+      hit.forEach(h=>{ const r=h.replace(/^\(\s*excluded?\s*:?\s*/i,"").replace(/\s*\)$/,"").trim(); if(r&&!why) why=r; });
+      line=line.replace(EXC," ").replace(/\s+\|/g," |").trim();
+    }
     const p=line.split("|").map(s=>s.trim());
     if(p.length<3){ errors.push("Line "+(i+1)+" needs at least date | matchup | winner."); return; }
     const date=p[0], matchup=p[1], winnerRaw=p[2], how=p[3]||"", notes=p[4]||"";
@@ -899,7 +911,7 @@ function parseLog(txt){
       });
     }
     games.push({date:date,seats:seats,winner:w,how:how,notes:notes,size:seats.length,
-      turns:n.turns,deaths:deaths});
+      turns:n.turns,deaths:deaths,excluded:excluded,why:why});
   });
   return {games:games,errors:errors};
 }
@@ -1839,70 +1851,90 @@ function drawForm(gs,pcol){
   const sorted=gs.map((g,i)=>({g:g,i:i})).sort((a,b)=>
     a.g.date<b.g.date?-1:a.g.date>b.g.date?1:a.i-b.i).map(x=>x.g);
   const names=Object.keys(pcol).filter(n=>sorted.some(g=>g.seats.some(s=>(OWNERS[s.deck]||"Unassigned")===n)));
-  /* the axis shows each game's permanent number, so "game 15" is the same game in every view */
-  /* the axis counts the games in the current view, 1 to however many */
-  FORM_GAMES=sorted;
-  const labels=["Start"].concat(sorted.map((g,i)=>String(i+1)));
+  /* The axis counts the games in the current view, 1 to however many. A game
+     that was played but does not count gets a slot of its own in the order it
+     was played, with no number: every line runs flat through it. */
+  const counted=sorted;
+  const tl=counted.concat(VOID.filter(g=>SIZES.indexOf(g.size)>=0&&DATES.indexOf(g.date)>=0)).sort((a,b)=>a.no-b.no);
+  const num=[]; { let k=0; tl.forEach(g=>{ num.push(g.excluded?null:++k); }); }
+  const hasVoid=tl.length>counted.length;
+  FORM_GAMES=tl; FORM_NUM=num;
+  const labels=["Start"].concat(tl.map((g,i)=>g.excluded?"\u00d7":String(num[i])));
   /* A line exists only where the player does. It begins at zero just before
      his first game, has a dot for each game he played, and is drawn dashed
      and faint across any stretch he missed \u2014 so being away never reads
      as a losing run, and a newcomer isn't shown trailing from game one. */
   const sets=names.map(name=>{
-    const inGame=sorted.map(g=>g.seats.some(s=>(OWNERS[s.deck]||"Unassigned")===name));
+    const seated=tl.map(g=>g.seats.some(s=>(OWNERS[s.deck]||"Unassigned")===name));
+    const inGame=tl.map((g,i)=>!g.excluded&&seated[i]);
     const first=inGame.indexOf(true), last=inGame.lastIndexOf(true);
-    /* slot 0 is "Start"; slot k is game k. Before his first game and after
-       his last there is no line. A missed game in between carries his total
-       forward with no dot, so an absence is flat and the step lands on the
-       game he came back for. */
-    let run=0; const pts=[null], rad=[0], played=[false];
-    sorted.forEach((g,gi)=>{
-      if(gi<first||gi>last){ pts.push(null); rad.push(0); played.push(false); return; }
+    /* slot 0 is "Start"; slot k is the k-th game on the axis. Before his
+       first game and after his last there is no line. A missed game in
+       between carries his total forward with no dot, so an absence is flat
+       and the step lands on the game he came back for. A game that does not
+       count also carries the total forward, but as a solid line if he was in it. */
+    let run=0; const pts=[null], rad=[0], played=[false], solid=[false], shown=[false];
+    tl.forEach((g,gi)=>{
+      if(gi<first||gi>last){ pts.push(null); rad.push(0); played.push(false); solid.push(false); shown.push(false); return; }
       if(inGame[gi]){
         const won=(OWNERS[g.winner]||"Unassigned")===name;
         run += FORMMODE==="wins" ? (won?1:0) : (won?1:0)-1/g.size;
-        pts.push(Math.round(run*100)/100); rad.push(2.5); played.push(true);
-      } else { pts.push(Math.round(run*100)/100); rad.push(0); played.push(false); }
+        pts.push(Math.round(run*100)/100); rad.push(2.5); played.push(true); solid.push(true); shown.push(true);
+      } else {
+        const here=g.excluded&&seated[gi];
+        pts.push(Math.round(run*100)/100); rad.push(0); played.push(false); solid.push(here); shown.push(here);
+      }
     });
     if(first>=0) pts[first]=0;                 /* zero, in the slot just before his first game */
-    return {label:name,data:pts,played:played,borderColor:pcol[name],backgroundColor:pcol[name],
+    return {label:name,data:pts,played:played,shown:shown,borderColor:pcol[name],backgroundColor:pcol[name],
       borderWidth:2,pointRadius:rad,pointHoverRadius:rad.map(r=>r?5:0),pointHitRadius:rad.map(r=>r?6:0),
       tension:0,fill:false,
       /* a segment that ends on a game he missed is drawn thin and dashed */
-      segment:{borderDash:ctx=>played[ctx.p1DataIndex]?undefined:[3,5],
-               borderWidth:ctx=>played[ctx.p1DataIndex]?undefined:1.25}};
+      segment:{borderDash:ctx=>solid[ctx.p1DataIndex]?undefined:[3,5],
+               borderWidth:ctx=>solid[ctx.p1DataIndex]?undefined:1.25}};
   });
+  const voidNote=hasVoid?" A dashed vertical line marks a game that was played but is not counted.":"";
   document.getElementById("sub-form").textContent = FORMMODE==="wins"
-    ? "Running win total in the order games were played. Each line starts at that player's first game and has a dot for every game he played; a thin dashed stretch means he wasn't at the table. Someone who plays fewer games will have fewer wins, so Vs. expected is the fairer comparison. Click a game to see its details."
-    : "Wins minus the share each seat was worth, running. Above zero is running hot, below is running cold. Each line starts at that player's first game, and a thin dashed stretch means he wasn't at the table, so missing a night costs nothing. Click a game to see its details.";
+    ? "Running win total in the order games were played. Each line starts at that player's first game and has a dot for every game he played; a thin dashed stretch means he wasn't at the table. Someone who plays fewer games will have fewer wins, so Vs. expected is the fairer comparison. Click a game to see its details."+voidNote
+    : "Wins minus the share each seat was worth, running. Above zero is running hot, below is running cold. Each line starts at that player's first game, and a thin dashed stretch means he wasn't at the table, so missing a night costs nothing. Click a game to see its details."+voidNote;
   legend("leg-form",names.map(n=>({c:pcol[n],l:n,v:""})));
   if(charts["c-form"]) charts["c-form"].destroy();
   charts["c-form"]=new Chart(document.getElementById("c-form"),{
     type:"line",
     data:{labels:labels,datasets:sets},
+    /* a dashed vertical line through each slot that holds an uncounted game */
+    plugins:[{id:"voidmark",beforeDatasetsDraw:ch=>{ const x=ch.scales.x, a=ch.chartArea, c=ch.ctx; if(!x||!a) return;
+      tl.forEach((g,i)=>{ if(!g.excluded) return; const px=x.getPixelForValue(i+1);
+        c.save(); c.strokeStyle=DIMC; c.globalAlpha=.7; c.lineWidth=1; c.setLineDash([4,4]);
+        c.beginPath(); c.moveTo(px,a.top); c.lineTo(px,a.bottom); c.stroke(); c.restore(); }); }}],
     options:{responsive:true,maintainAspectRatio:false,interaction:{mode:"index",intersect:false},
       /* clicking a game opens that night's games, scrolled to it */
-      onClick:(e,els)=>{ const k=els&&els.length?els[0].index:-1, g=k>0?sorted[k-1]:null;
+      onClick:(e,els)=>{ const k=els&&els.length?els[0].index:-1, g=k>0?tl[k-1]:null;
         if(g) openChartGame(k); },
       onHover:(e,els)=>{ const c=e.native&&e.native.target; if(c) c.style.cursor=els&&els.length&&els[0].index>0?"pointer":"default"; },
       plugins:{legend:{display:false},tooltip:{
         /* only the players who were in that game */
-        filter:it=>!!(it.dataset.played&&it.dataset.played[it.dataIndex]),
+        filter:it=>!!(it.dataset.shown&&it.dataset.shown[it.dataIndex]),
         callbacks:{
         /* the Start slot lists nobody, so there may be nothing to title */
         title:it=>{ if(!it.length||it[0].label==="Start") return "";
-          const k=it[0].dataIndex, g=sorted[k-1]; return g?"Game "+k+" \u00b7 "+longDate(g.date)+" \u00b7 "+g.size+"-player":""; },
+          const k=it[0].dataIndex, g=tl[k-1]; if(!g) return "";
+          return (g.excluded?"Not counted":"Game "+num[k-1])+" \u00b7 "+longDate(g.date)+" \u00b7 "+g.size+"-player"; },
         /* one line per seat, in turn order: seat, player, commander, and his
-           running total; the winner's line is gold, and the result follows */
-        label:c=>{ const g=sorted[c.dataIndex-1], st=g&&seatOf(g,c.dataset.label);
+           running total; the winner's line is gold, and the result follows.
+           A game that does not count lists the seats and nothing more. */
+        label:c=>{ const g=tl[c.dataIndex-1], st=g&&seatOf(g,c.dataset.label);
+          if(g&&g.excluded) return st?st.seat+". "+c.dataset.label+" \u2013 "+deckName(st.deck):c.dataset.label;
           const tally=FORMMODE==="wins"?c.parsed.y+(c.parsed.y===1?" win":" wins"):(c.parsed.y>0?"+":"")+c.parsed.y.toFixed(2);
           return st?st.seat+". "+c.dataset.label+" \u2013 "+deckName(st.deck)+" \u00b7 "+tally:c.dataset.label+": "+tally; },
-        labelTextColor:c=>{ const g=sorted[c.dataIndex-1], st=g&&seatOf(g,c.dataset.label);
-          return st&&st.deck===g.winner?TIP_GOLD:TIP_TEXT; },
+        labelTextColor:c=>{ const g=tl[c.dataIndex-1], st=g&&seatOf(g,c.dataset.label);
+          return g&&!g.excluded&&st&&st.deck===g.winner?TIP_GOLD:TIP_TEXT; },
         footer:it=>{ if(!it.length||it[0].label==="Start") return "";
-          const g=sorted[it[0].dataIndex-1]; if(!g) return "";
+          const g=tl[it[0].dataIndex-1]; if(!g) return "";
+          if(g.excluded) return "Played, but not counted in any statistics";
           const m=gameSummary(g);
           return "Won by "+m.winner+" \u00b7 "+m.how.toLowerCase()+(m.turns?" \u00b7 turn "+m.turns:""); }},
-        itemSort:(a,b)=>{ const g=sorted[a.dataIndex-1]; if(!g) return 0;
+        itemSort:(a,b)=>{ const g=tl[a.dataIndex-1]; if(!g) return 0;
           const x=seatOf(g,a.dataset.label), y=seatOf(g,b.dataset.label); return (x?x.seat:99)-(y?y.seat:99); },
         footerFont:{weight:"normal"}, footerMarginTop:8}},
       scales:{
@@ -2455,13 +2487,8 @@ function render(){
 
   const up=document.getElementById("updated");
   if(up){
-    if(LOG_MODIFIED){
-      up.textContent="Last updated "+longDate(LOG_MODIFIED);
-      up.title="When "+LOG_URL+" was last changed on the server";
-    } else {
-      up.textContent="Last updated "+longDate(BUILD_DATE)+" \u00b7 v"+VERSION;
-      up.title="When this page was last edited. Session dates are in the dropdown above.";
-    }
+    up.textContent="Version "+VERSION;
+    up.title="The version of this page. Session dates are in the dropdown above.";
   }
 
   document.getElementById("pods").innerHTML=allSizes.map(k=>
@@ -2511,6 +2538,7 @@ function render(){
   });
 
   const gs=inView;
+  const voidView=VOID.filter(g=>SIZES.indexOf(g.size)>=0&&DATES.indexOf(g.date)>=0);
   const scope=SIZES.length===allSizes.length?"every pod size":
     SIZES.slice().sort((a,b)=>a-b).map(v=>v+"-player").join(" + ");
   const shown=DATES.filter(dt=>allDatesLive.indexOf(dt)>=0);
@@ -2521,7 +2549,8 @@ function render(){
   document.getElementById("caution").textContent=
     gs.length===0?"Nothing logged for that combination \u2014 select another pod size or session."
     :nGames(gs.length)+" \u00b7 "+scope+" \u00b7 "+when+
-      (gs.length<30?". With fewer than about 30 games, treat these as early impressions.":". That is enough games for the bigger differences to mean something.");
+      (gs.length<30?". With fewer than about 30 games, treat these as early impressions.":". That is enough games for the bigger differences to mean something.")+
+      (voidView.length?" "+(voidView.length===1?"One more game was played but is not counted":numWord(voidView.length)+" more games were played but are not counted")+"; "+(voidView.length===1?"it appears":"they appear")+" in the session details and on the timeline only.":"");
 
   const view=document.getElementById("view");
   if(!gs.length){
@@ -2530,7 +2559,7 @@ function render(){
       'Switch a pod size or a session back on above.</p></div>';
     /* never leave the commander list showing records from a previous view */
     DECKROWS=Object.keys(DECKS).map(k=>{ const cd=cardOf(k);
-      return {deck:k,name:deckName(k),owner:OWNERS[k]||"",n:0,w:0,ever:GAMES.some(g=>g.seats.some(s2=>s2.deck===k))?1:0,rate:null,wt:null,wtn:0,
+      return {deck:k,name:deckName(k),owner:OWNERS[k]||"",n:0,w:0,ever:ALLG.some(g=>g.seats.some(s2=>s2.deck===k))?1:0,rate:null,wt:null,wtn:0,
         ci:cd&&cd.ci?cd.ci:null,mv:cd&&typeof cd.mv==="number"?cd.mv:null,er:cd&&cd.er?cd.er:[],eu:cd&&cd.eu?cd.eu:[]}; });
     paintDecks();
     return;
@@ -2584,7 +2613,7 @@ function render(){
   /* Every commander in the roster is listed, played or not. Unplayed ones
      show a dash and are excluded from every other number on the page. */
   const everPlayed={};
-  GAMES.forEach(g=>g.seats.forEach(s2=>{ everPlayed[s2.deck]=(everPlayed[s2.deck]||0)+1; }));
+  ALLG.forEach(g=>g.seats.forEach(s2=>{ everPlayed[s2.deck]=(everPlayed[s2.deck]||0)+1; }));
   const winTurns={};
   gs.forEach(g=>{ if(g.turns) (winTurns[g.winner]=winTurns[g.winner]||[]).push(g.turns); });
   DECKROWS=Object.keys(DECKS).map(k=>{
@@ -2637,6 +2666,14 @@ function gameSummary(g){
 /* One game as a card: heading, then each seat in turn order. */
 function gameCard(g,label){
   const m=gameSummary(g);
+  /* a game that does not count shows who sat where and nothing else: no
+     winner, no knockouts, so nothing about it can be read as a result */
+  if(g.excluded)
+    return '<article class="gcard gvoid" data-game="'+m.no+'"><div class="gtop"><b>'+esc(label)+'</b>'+
+      '<span>'+m.size+'-player</span><span class="gwin gnc">Not counted</span></div>'+
+      '<div class="scroll"><table class="gtab"><thead><tr><th>Seat</th><th>Player</th><th>Commander</th><th>Result</th></tr></thead><tbody>'+
+      m.seats.map(x=>'<tr><td>'+x.seat+'</td><td>'+esc(x.who)+'</td><td>'+cardCell(x.deck)+'</td><td>\u2013</td></tr>').join("")+
+      '</tbody></table></div><p class="gnote">This game was played but is not counted in any of the statistics'+(g.why?' due to '+esc(g.why.replace(/[.\s]+$/,"")):'')+'.</p></article>';
   return '<article class="gcard" data-game="'+m.no+'"><div class="gtop"><b>'+esc(label)+'</b>'+
     '<span>'+m.size+'-player'+(m.turns?' \u00b7 '+plural(m.turns,"turn"):'')+'</span>'+
     '<span class="gwin">Won by '+esc(m.winner)+' \u00b7 '+esc(m.how.toLowerCase())+'</span></div>'+
@@ -2659,36 +2696,40 @@ function showDialog(){
    sizes selected, numbered within the night. */
 function openGames(dt){
   const dlg=document.getElementById("games-dlg"); if(!dlg) return;
-  const gs=GAMES.filter(g=>g.date===dt&&SIZES.indexOf(g.size)>=0).slice().sort((a,b)=>a.no-b.no);
-  if(!gs.length) return;
+  /* every game of the night in the order played; only the counted ones feed the tally */
+  const every=ALLG.filter(g=>g.date===dt&&SIZES.indexOf(g.size)>=0);
+  const gs=every.filter(g=>!g.excluded), nv=every.length-gs.length;
+  if(!every.length) return;
   dlg.dataset.mode="night";
   document.getElementById("games-title").textContent=longDate(dt);
   document.getElementById("games-nav").hidden=true;
-  const sizes=[...new Set(gs.map(g=>g.size))].sort((a,b)=>a-b);
+  const sizes=[...new Set(every.map(g=>g.size))].sort((a,b)=>a-b);
   const wins={}; gs.forEach(g=>g.seats.forEach(s2=>{ const o=OWNERS[s2.deck]||"Unassigned"; wins[o]=(wins[o]||0)+(s2.deck===g.winner?1:0); }));
   const tally=Object.keys(wins).sort((a,b)=>wins[b]-wins[a]||a.localeCompare(b)).map(o=>esc(o)+" "+wins[o]).join(" \u00b7 ");
   document.getElementById("games-scope").innerHTML=
-    nGames(gs.length)+" \u00b7 "+(sizes.length>1?sizes.slice(0,-1).map(v=>v+"-").join(", ")+" and "+sizes[sizes.length-1]:sizes[0])+"-player. Seats are listed in turn order."+
+    nGames(gs.length)+(nv?" counted, "+nv+" not counted":"")+" \u00b7 "+(sizes.length>1?sizes.slice(0,-1).map(v=>v+"-").join(", ")+" and "+sizes[sizes.length-1]:sizes[0])+"-player. Seats are listed in turn order."+
     '<br><span class="gtally">Wins: '+tally+'</span>';
-  document.getElementById("games-body").innerHTML='<section class="gday">'+gs.map((g,i)=>gameCard(g,"Game "+(i+1))).join("")+'</section>';
+  document.getElementById("games-body").innerHTML='<section class="gday">'+every.map((g,i)=>gameCard(g,"Game "+(i+1))).join("")+'</section>';
   showDialog();
 }
 /* Popup 2, from clicking the line chart: one game, numbered as on the chart,
    with buttons to step through the chart's games in order. */
-let FORM_GAMES=[], FORM_AT=0;
+let FORM_GAMES=[], FORM_NUM=[], FORM_AT=0;
 function openChartGame(k){
   const dlg=document.getElementById("games-dlg"); if(!dlg||!FORM_GAMES.length) return;
   k=Math.max(1,Math.min(FORM_GAMES.length,k)); FORM_AT=k;
-  const g=FORM_GAMES[k-1];
+  const g=FORM_GAMES[k-1], total=FORM_NUM.filter(v=>v!==null).length;
+  /* k is the slot on the chart; the number shown is the game's place among the counted games */
+  const nameOf=i=>i<1||i>FORM_GAMES.length?"":FORM_NUM[i-1]===null?"Not counted":"Game "+FORM_NUM[i-1];
   dlg.dataset.mode="game";
-  document.getElementById("games-title").textContent="Game "+k+" of "+FORM_GAMES.length;
+  document.getElementById("games-title").textContent=g.excluded?"Not counted":"Game "+FORM_NUM[k-1]+" of "+total;
   document.getElementById("games-scope").textContent="Seats are listed in turn order.";
-  const night=GAMES.filter(x=>x.date===g.date&&SIZES.indexOf(x.size)>=0).sort((a,b)=>a.no-b.no);
+  const night=ALLG.filter(x=>x.date===g.date&&SIZES.indexOf(x.size)>=0);
   const nav=document.getElementById("games-nav"); nav.hidden=false;
   const prev=document.getElementById("games-prev"), next=document.getElementById("games-next");
   prev.disabled=k<=1; next.disabled=k>=FORM_GAMES.length;
-  prev.textContent="\u2039 Game "+(k-1); next.textContent="Game "+(k+1)+" \u203a";
-  if(k<=1) prev.textContent="\u2039 Previous"; if(k>=FORM_GAMES.length) next.textContent="Next \u203a";
+  prev.textContent=k<=1?"\u2039 Previous":"\u2039 "+nameOf(k-1);
+  next.textContent=k>=FORM_GAMES.length?"Next \u203a":nameOf(k+1)+" \u203a";
   document.getElementById("games-body").innerHTML='<section class="gday">'+
     gameCard(g,longDate(g.date)+" \u00b7 game "+(night.indexOf(g)+1)+" of "+night.length+" that night")+'</section>';
   showDialog();
@@ -2890,10 +2931,13 @@ function load(txt,announce){
     status.textContent=errors.length+(errors.length===1?" line was skipped. ":" lines were skipped. ")+errors[0];
   } else if(announce){
     status.className="status good";
-    status.textContent="Updated \u2014 "+nGames(games.length)+" read.";
+    const nx=games.filter(g=>g.excluded).length;
+    status.textContent="Updated \u2014 "+nGames(games.length)+" read"+(nx?", "+nx+" of them not counted":"")+".";
   } else { status.className="status"; status.textContent=""; }
   games.map((g,i)=>({g:g,i:i})).sort((a,b)=>a.g.date<b.g.date?-1:a.g.date>b.g.date?1:a.i-b.i).forEach((x,k)=>{ x.g.no=k+1; });
-  GAMES=games; SIZES=null; DATES=null; render();
+  ALLG=games.slice().sort((a,b)=>a.no-b.no);
+  GAMES=games.filter(g=>!g.excluded); VOID=games.filter(g=>g.excluded);
+  SIZES=null; DATES=null; render();
 }
 (function(){
   const cur=document.documentElement.getAttribute("data-theme");
